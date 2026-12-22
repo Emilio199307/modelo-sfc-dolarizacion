@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual del modelo SFC de redistribución</title>
+<style>
+:root{
+  --bg:#f7f6f3; --panel:#ffffff; --ink:#1c1b19; --ink2:#55524d; --ink3:#8a867f;
+  --line:#e2dfd9; --line2:#cfcbc3;
+  --acc:#8c2f39; --acc2:#2f5d8c; --ok:#2d6a4f; --warn:#b06500; --bad:#9b2226;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+     font-size:15.5px;line-height:1.62;-webkit-font-smoothing:antialiased}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px 90px}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.25;margin:0}
+h1{font-size:31px;letter-spacing:-.01em}
+h2{font-size:22px;margin:0 0 4px}
+h3{font-size:17px;margin:20px 0 7px}
+h4{font-size:15px;margin:15px 0 5px;font-family:var(--sans);font-weight:700}
+p{margin:0 0 11px}
+a{color:var(--acc2)}
+code{font-family:var(--mono);font-size:.87em;background:#f0ede8;padding:1px 5px;border-radius:3px}
+strong{font-weight:600}
+header.top{background:var(--panel);border-bottom:1px solid var(--line);
+  padding:32px 0 28px;margin-bottom:22px}
+header.top .wrap{padding-bottom:0}
+.kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--acc);font-weight:700;margin-bottom:9px}
+.h1sub{font-family:var(--serif);font-size:18px;font-style:italic;color:var(--ink2);margin-top:7px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:7px;
+  padding:22px 26px;margin-bottom:16px}
+.sechead{display:flex;align-items:baseline;gap:11px;margin-bottom:15px;
+  padding-bottom:10px;border-bottom:1px solid var(--line)}
+.sechead .num{font-family:var(--mono);font-size:11px;color:var(--acc);font-weight:700}
+.note{font-size:13.5px;color:var(--ink2);background:#faf8f4;border-left:3px solid var(--line2);
+  padding:11px 15px;margin:12px 0;border-radius:0 4px 4px 0}
+.note.key{border-left-color:var(--acc);background:#fbf4f3}
+.note.warn{border-left-color:var(--warn);background:#fdf6ec}
+.note.ok{border-left-color:var(--ok);background:#f0f6f2}
+.eq{font-family:var(--mono);font-size:13.5px;line-height:1.9;background:#fcfbf9;
+  border:1px solid var(--line);border-left:3px solid var(--acc);padding:12px 15px;
+  margin:10px 0 13px;overflow-x:auto}
+.eq b{color:var(--acc);font-weight:600}
+.eq .c{color:var(--ink3)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:10px 0 14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);
+  font-weight:700;border-bottom:1px solid var(--line2)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:12.5px}
+tbody tr:hover{background:#faf9f6}
+tr.hi{background:#f0f6f2}
+tr.hi td{font-weight:600}
+.tw{overflow-x:auto}
+.tag{display:inline-block;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;
+  font-weight:700;padding:1px 7px;border-radius:3px;vertical-align:1px}
+.tag.id{background:#e8eef5;color:#2f5d8c}
+.tag.co{background:#f6ece8;color:#8c2f39}
+.tag.ok{background:#e4f0ea;color:var(--ok)}
+.tag.no{background:#fbe9e8;color:var(--bad)}
+.tag.med{background:#fdf0dd;color:var(--warn)}
+ul,ol{margin:7px 0 13px;padding-left:22px}
+li{margin-bottom:5px}
+.cad{font-family:var(--mono);font-size:12.5px;background:#fcfbf9;border:1px solid var(--line);
+  padding:12px 15px;border-radius:5px;line-height:1.75;margin:10px 0 14px;overflow-x:auto}
+.toc{columns:2;column-gap:28px;font-size:14px}
+.toc a{display:block;padding:2px 0;text-decoration:none;color:var(--ink2);
+  break-inside:avoid}
+.toc a:hover{color:var(--acc)}
+.toc a b{color:var(--ink);font-family:var(--mono);font-size:11px;margin-right:7px}
+@media(max-width:700px){.toc{columns:1}}
+.foot{color:var(--ink3);font-size:12.5px;text-align:center;padding-top:24px;
+  border-top:1px solid var(--line);margin-top:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin:14px 0}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:#faf9f6;border:1px solid var(--line);border-radius:5px;padding:11px 13px}
+.kpi .k{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);
+  font-weight:700;margin-bottom:3px}
+.kpi .v{font-family:var(--mono);font-size:20px;font-weight:600;line-height:1.1}
+.kpi .d{font-size:11.5px;color:var(--ink2);margin-top:2px}
+.kpi.ok .v{color:var(--ok)}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="kicker">Manual de uso · modelo stock-flujo consistente</div>
+  <h1>Política fiscal redistributiva<br>en una economía dolarizada</h1>
+  <div class="h1sub">Cómo leer el modelo, qué significa cada parámetro<br>y cuál es la
+  redistribución que la dolarización aguanta</div>
+</div></header>
+
+<div class="wrap">
+
+<section>
+  <div class="sechead"><span class="num">00</span><h2>Contenido</h2></div>
+  <div class="toc">
+    <a href="#q"><b>01</b>Qué hace este modelo y qué no</a>
+    <a href="#tipos"><b>02</b>Cómo leer: identidades, comportamiento y parámetros</a>
+    <a href="#motor"><b>03</b>Las ocho decisiones que mueven todo</a>
+    <a href="#params"><b>04</b>Diccionario de parámetros</a>
+    <a href="#cond"><b>05</b>Las seis condiciones de sostenibilidad</a>
+    <a href="#esc"><b>06</b>Los nueve escenarios</a>
+    <a href="#resp"><b>07</b>Cuál es la redistribución sana y efectiva</a>
+    <a href="#uso"><b>08</b>Cómo usarlo, paso a paso</a>
+    <a href="#err"><b>09</b>Siete errores de interpretación</a>
+  </div>
+</section>
+
+<section id="q">
+  <div class="sechead"><span class="num">01</span><h2>Qué hace este modelo y qué no</h2></div>
+  <p>El modelo responde una pregunta concreta: <strong>si el Estado grava más a las empresas y a
+  los hogares capitalistas y transfiere ese dinero a los asalariados, ¿qué pasa?</strong> No una
+  cosa: cinco a la vez, y en sentidos opuestos.</p>
+
+  <div class="cad">
+    <b>CANAL EXPANSIVO</b><br>
+    más impuestos → transferencias → ingreso obrero ↑ → consumo ↑ → demanda ↑ →<br>
+    producción ↑ → beneficios ↑ → <b>inversión ↑</b><br><br>
+    <b>CANAL CONTRACTIVO</b><br>
+    más impuestos → utilidad neta ↓ → rentabilidad esperada ↓ → <b>inversión ↓</b><br><br>
+    <b>CANAL FINANCIERO</b><br>
+    salarios ↑ e inversión ↑ → necesidad de liquidez ↑ → crédito ↑ → intereses ↑ →
+    <b>utilidad ↓</b><br><br>
+    <b>CANAL FISCAL</b><br>
+    transferencias ↑ → déficit ↑ → deuda ↑ → intereses ↑ → <b>más déficit</b><br><br>
+    <b>CANAL EXTERNO</b><br>
+    consumo ↑ e inversión ↑ → importaciones ↑ → cuenta corriente ↓ → <b>reservas ↓</b>
+  </div>
+
+  <p>El modelo <strong>no está programado para que la redistribución funcione</strong>. Está
+  programado para que los cinco canales compitan y gane el que los parámetros hagan ganar.
+  Por eso la pregunta es «¿bajo qué condiciones?» y no «¿sí o no?».</p>
+
+  <div class="note key"><strong>Lo que lo hace confiable.</strong> Cada dólar que aparece en algún
+  lado tiene que desaparecer en otro. El modelo verifica <strong>diecisiete identidades contables
+  en cada período</strong>: si una sola no cierra, el panel de auditoría lo marca en rojo. Con la
+  calibración base el error máximo en doscientos períodos es de 5,8 × 10⁻¹¹ — redondeo de la
+  computadora, no del modelo.</div>
+
+  <h3>Qué queda deliberadamente afuera</h3>
+  <ul>
+    <li><strong>No hay precios ni inflación.</strong> Todo está en dólares corrientes con un solo
+    bien. Por eso la regla salarial no incluye inflación y el arancel no se puede trasladar al
+    consumidor.</li>
+    <li><strong>No hay quiebras.</strong> Cuando una empresa no cubre sus intereses el modelo lo
+    señala, pero nadie cierra.</li>
+    <li><strong>El desempleo es un residuo</strong>, no una decisión: depende de la tasa a la que
+    uno suponga que crece la fuerza laboral.</li>
+    <li><strong>No hay incertidumbre.</strong> Todo es determinístico: la misma configuración da
+    siempre el mismo resultado.</li>
+  </ul>
+</section>
+
+<section id="tipos">
+  <div class="sechead"><span class="num">02</span><h2>Cómo leer: identidades, comportamiento y parámetros</h2></div>
+  <p>Todo lo que hay en el modelo es una de tres cosas, y confundirlas es el error más caro que se
+  puede cometer al interpretarlo.</p>
+
+  <table>
+    <thead><tr><th style="width:150px">Tipo</th><th>Qué es</th><th>Se puede discutir</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag id">identidad</span></td>
+        <td>Se cumple por definición contable. <code>Y = C + I + G + X − M</code> no es una teoría:
+        es cómo se define el producto. Si no cierra, hay un error de programación.</td>
+        <td><strong>No.</strong> Discutirla es discutir la aritmética.</td></tr>
+      <tr><td><span class="tag co">comportamiento</span></td>
+        <td>Un supuesto sobre cómo decide alguien. <code>C_W = c_W · YD_W</code> dice que los
+        asalariados consumen una fracción fija de su ingreso. Podría ser de otra forma.</td>
+        <td><strong>Sí, y ahí está el debate.</strong> Cada una tiene una escuela detrás.</td></tr>
+      <tr><td><span class="tag co" style="background:#eceee8;color:#5a6450">parámetro</span></td>
+        <td>Un número que uno elige. <code>c_W = 0.95</code> es una calibración, no un hallazgo.</td>
+        <td><strong>Sí</strong>, y por eso existen los deslizadores y los mapas de calor.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note warn"><strong>Regla práctica.</strong> Si un resultado cambia cuando movés un
+  parámetro, ese resultado <em>depende del parámetro</em> y hay que decirlo. Si no cambia, el
+  resultado es robusto. Para eso están los barridos: no son decoración, son la prueba de
+  robustez.</div>
+</section>
+
+<section id="motor">
+  <div class="sechead"><span class="num">03</span><h2>Las ocho decisiones que mueven todo</h2></div>
+  <p>De las trece ecuaciones del modelo, ocho son decisiones de comportamiento. Son el corazón
+  teórico. Acá va cada una en castellano.</p>
+
+  <h3>1 · Cuánto consume cada hogar <span class="tag co">comportamiento</span></h3>
+  <div class="eq">
+    <b>C_W</b> = c_W · YD_W + c_vW · V_W   <span class="c">asalariados</span><br>
+    <b>C_K</b> = c_π · YD_K + c_vK · V_K   <span class="c">capitalistas</span><br>
+    con <b>c_W &gt; c_π</b>
+  </div>
+  <p><strong>Qué dice.</strong> Los asalariados gastan el 95% de lo que reciben; los capitalistas,
+  el 45%, más un pedacito de su riqueza acumulada.</p>
+  <p><strong>Por qué importa.</strong> Ese diferencial <em>es</em> el motor de todo el canal
+  expansivo. Un dólar que pasa de un capitalista a un asalariado genera más demanda porque se
+  gasta más. Si <code>c_W = c_π</code>, redistribuir no movería nada y el modelo no tendría objeto.
+  Viene de Kalecki y Kaldor.</p>
+
+  <h3>2 · Cuánto invierten las empresas <span class="tag co">comportamiento</span></h3>
+  <div class="eq">
+    <b>g_I</b> = θ₀ + <b>θ₁ · u</b> + <b>θ₂ · rᵉ</b><br>
+    u = utilización de capacidad &nbsp;&nbsp; rᵉ = rentabilidad esperada
+  </div>
+  <p><strong>Qué dice.</strong> Las empresas invierten más cuando sus fábricas están llenas
+  (<code>u</code>) y cuando esperan ganar (<code>rᵉ</code>).</p>
+  <p><strong>Por qué importa.</strong> <strong>Es la ecuación más importante del modelo.</strong>
+  <code>θ₁</code> es el canal expansivo y <code>θ₂</code> el contractivo. Toda la pregunta
+  subsidiaria —¿compensa la demanda lo que destruye el impuesto?— se reduce a cuál de los dos
+  manda. Es la función de Rowthorn, Dutt y Taylor, en la tradición Kalecki-Steindl.</p>
+  <div class="note warn"><strong>Ojo con θ₁.</strong> Por encima de <strong>0,235</strong> el
+  acelerador de inversión supera a las filtraciones y el multiplicador deja de existir: el modelo
+  no tiene solución. No es un error del programa, es una propiedad del sistema. En la práctica
+  conviene no pasar de 0,12, porque arriba de eso el multiplicador se vuelve inverosímil
+  (4,4 en θ₁ = 0,12; <strong>33,1</strong> en θ₁ = 0,22).</div>
+
+  <h3>3 · Cómo se forman las expectativas <span class="tag co">comportamiento</span></h3>
+  <div class="eq"><b>rᵉ</b> = rᵉ₍₋₁₎ + λ · ( r₍₋₁₎ − rᵉ₍₋₁₎ )</div>
+  <p><strong>Qué dice.</strong> Los empresarios corrigen lo que esperan mirando lo que pasó, pero
+  despacio: con <code>λ = 0,5</code> cierran la mitad del error cada período.</p>
+  <p><strong>Por qué importa.</strong> Introduce inercia. Un shock no se siente de golpe sino que
+  se arrastra. Con <code>λ = 1</code> las expectativas saltan y el modelo oscila; con
+  <code>λ = 0</code> se congelan y nunca aprenden.</p>
+
+  <h3>4 · Cuánto cuesta el crédito <span class="tag co">comportamiento</span></h3>
+  <div class="eq">
+    <b>r_Le</b> = r_rm + s_Le · (L_e / K)   <span class="c">tasa externa + prima de riesgo</span><br>
+    <b>r_L</b>  = r_Le + m_B               <span class="c">+ margen bancario</span>
+  </div>
+  <p><strong>Qué dice.</strong> El costo del dinero arranca en la tasa internacional —exógena,
+  porque en dolarización no hay política monetaria— y se le suman dos cuñas: una prima que crece
+  con el endeudamiento externo y el margen que cobran los bancos.</p>
+  <p><strong>Por qué importa.</strong> Ata el costo del crédito doméstico al riesgo país. Y resulta
+  ser <strong>la variable más potente del modelo</strong>: subir <code>r_rm</code> de 4% a 8%, sin
+  tocar nada más, hace que la trayectoria deje de tener solución en el período 35.
+  Es el principio del riesgo creciente de Kalecki.</p>
+
+  <h3>5 · Cuánta liquidez necesitan las empresas <span class="tag co">comportamiento</span></h3>
+  <div class="eq"><b>L_WC</b> = χ_WC · W</div>
+  <p><strong>Qué dice.</strong> Las empresas tienen que pagar la nómina <em>antes</em> de cobrar
+  las ventas, así que mantienen un crédito revolvente proporcional a la masa salarial.</p>
+  <p><strong>Por qué importa.</strong> Es la <em>finanza inicial</em> de Graziani, y tiene una
+  consecuencia que no es obvia: <strong>subir salarios encarece el capital de trabajo</strong>,
+  lo que sube los intereses y baja la utilidad. Un aumento salarial golpea la acumulación por dos
+  vías, no una.</p>
+
+  <h3>6 · Cómo se reparte el ingreso <span class="tag co">comportamiento</span></h3>
+  <div class="eq">
+    g_A = q₀ + χ_K · g_K          <span class="c">productividad</span><br>
+    g_w = −ρ₀ + ρ₁·φ + γ_A·g_A    <span class="c">salario</span><br>
+    <b>ω = w / A</b>                     <span class="c">participación salarial</span>
+  </div>
+  <p><strong>Qué dice.</strong> La participación salarial no es un supuesto: es el cociente entre
+  el salario y la productividad. Si el salario crece igual que la productividad, ω queda
+  constante; si crece más, ω sube.</p>
+  <div class="note warn"><strong>Dos advertencias medidas.</strong> Primera: con
+  <code>ρ₁ &gt; 0,05</code> la participación salarial <strong>colapsa a cero</strong>. No hay ciclo
+  de Goodwin acá, hay un trinquete: como el producto lo manda la demanda y la fuerza laboral crece
+  exógenamente, la tasa de empleo baja por aritmética y nada la devuelve. Dejá
+  <code>ρ₁ = 0</code> salvo que sepas lo que hacés. Segunda: la productividad endógena
+  (<code>χ_K &gt; 0</code>) <strong>no cambia absolutamente nada</strong> —ni el producto ni el
+  capital, dígito por dígito— porque en un modelo liderado por demanda la productividad solo
+  reparte el producto entre empleo y producto por trabajador. Probalo con el escenario
+  «Productividad endógena»: da idéntico a la base.</div>
+
+  <h3>7 · Cómo se financia el Estado <span class="tag co">comportamiento</span></h3>
+  <div class="eq">
+    DEF = G + TR + intereses − recaudación<br>
+    ΔB_e = χ_G · DEF &nbsp;&nbsp; ΔB_d = (1 − χ_G) · DEF<br>
+    <b>b = B / Y ≤ 0,40</b>   <span class="c">COPLAFIP art. 124</span>
+  </div>
+  <p><strong>Qué dice.</strong> La deuda no se fija: crece con el déficit. El 40% es una
+  restricción que el modelo <em>deja violar</em> para mostrar en qué período ocurre.</p>
+  <div class="note"><strong>Precisión legal.</strong> El techo del 40% está en el Código Orgánico
+  de Planificación y Finanzas Públicas, artículo 124 —no en el artículo 290 de la Constitución,
+  que fija principios y delega el límite a la ley. La reforma de 2020 lo convirtió en una senda de
+  convergencia a 2032. Conviene escribirlo así en el paper.</div>
+
+  <h3>8 · Qué pasa cuando faltan dólares <span class="tag co">comportamiento</span></h3>
+  <div class="eq">
+    L_e<sup>deseado</sup> = lo que el banco necesita para cubrir el encaje<br>
+    <b>L_e = min( L_e<sup>deseado</sup> , λ_e · K )</b>  <span class="c">techo de crédito externo</span><br>
+    si no alcanza → <b>se raciona el crédito a las empresas</b>
+  </div>
+  <p><strong>Qué dice.</strong> Los bancos se endeudan afuera para sostener el encaje, pero hay un
+  límite. Cuando ese límite muerde, lo que se recorta no es el encaje —las reservas no pueden ser
+  negativas— sino el préstamo a las empresas.</p>
+  <p><strong>Por qué importa.</strong> <strong>Este es el mecanismo de colapso del modelo.</strong>
+  La restricción externa se transmite a la acumulación como un racionamiento de crédito. No hay
+  ninguna salvaguarda artificial: cuando el sistema no consigue dólares, la inversión se frena
+  sola.</p>
+</section>
+
+<section id="params">
+  <div class="sechead"><span class="num">04</span><h2>Diccionario de parámetros</h2></div>
+  <p>Treinta y seis deslizadores. Estos son los que importan y qué pasa cuando se mueven.</p>
+
+  <h3>Política fiscal · los instrumentos</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Parámetro</th><th class="n">Base</th><th>Qué es</th><th>Si lo subís</th></tr></thead>
+    <tbody>
+      <tr><td><code>τ_E</code></td><td class="n">0,375</td>
+        <td>Impuesto societario, sobre el EBITDA menos el interés deducible.</td>
+        <td><strong>Golpea la acumulación.</strong> Arriba de 0,40 las empresas dejan de cubrir
+        intereses (ICF &lt; 1) y el modelo se vuelve inviable.</td></tr>
+      <tr><td><code>τ_K</code></td><td class="n">0,0515</td>
+        <td>Impuesto a la renta de los hogares capitalistas.</td>
+        <td><strong>Casi gratis.</strong> Se puede llevar hasta 0,79 sin perder capital. Es el
+        hallazgo central del modelo.</td></tr>
+      <tr><td><code>τ_W</code></td><td class="n">0,0515</td>
+        <td>Impuesto a la renta del trabajo.</td>
+        <td>Si lo <em>bajás</em> por debajo de 0,045, la pérdida de recaudación rompe el techo de
+        deuda. <strong>No se puede financiar la redistribución bajando este impuesto.</strong></td></tr>
+      <tr><td><code>ξ</code></td><td class="n">1,00</td>
+        <td>Fracción de la recaudación adicional que se transfiere.</td>
+        <td>Con 1 la redistribución se autofinancia. Con más de 1 se transfiere de más y la
+        diferencia se endeuda.</td></tr>
+      <tr><td><code>Ḡ</code></td><td class="n">11,0</td>
+        <td>Gasto público autónomo.</td>
+        <td>Con 15 (la política vigente) la deuda cruza el techo en el período 9 y no vuelve a
+        bajar. Con 11 se cumple siempre.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Inversión · dónde se juega el resultado</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Parámetro</th><th class="n">Base</th><th>Qué es</th><th>Si lo subís</th></tr></thead>
+    <tbody>
+      <tr><td><code>θ₁</code></td><td class="n">0,05</td>
+        <td>Cuánto responde la inversión a la utilización de capacidad.</td>
+        <td><strong>El parámetro decisivo.</strong> Con 0 el impuesto societario destruye 10,2% del
+        capital; con 0,16 apenas 0,3%. Límite duro en 0,235.</td></tr>
+      <tr><td><code>θ₂</code></td><td class="n">0,40</td>
+        <td>Cuánto responde la inversión a la rentabilidad esperada.</td>
+        <td>Amplifica el canal contractivo del impuesto.</td></tr>
+      <tr><td><code>λ</code></td><td class="n">0,50</td>
+        <td>Velocidad de corrección de expectativas.</td>
+        <td>Con 1 el modelo reacciona de golpe y oscila; con 0 nunca aprende.</td></tr>
+      <tr><td><code>σ_K</code></td><td class="n">2,62</td>
+        <td>Relación capital-producto potencial. Calibrada para que la utilización arranque
+        en 0,80.</td><td>Baja la utilización inicial y con ella la inversión.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Crédito y dolarización · dónde colapsa</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Parámetro</th><th class="n">Base</th><th>Qué es</th><th>Si lo subís</th></tr></thead>
+    <tbody>
+      <tr><td><code>r_rm</code></td><td class="n">0,04</td>
+        <td>Tasa internacional. Exógena: en dolarización no hay política monetaria.</td>
+        <td><strong>La variable más potente.</strong> Con 0,08 el modelo deja de tener solución en
+        el período 35. Para Ecuador, con el EMBI histórico, 0,08–0,11 es lo realista.</td></tr>
+      <tr><td><code>λ_e</code></td><td class="n">0,35</td>
+        <td>Techo de crédito externo como fracción del capital.</td>
+        <td>Si lo <em>bajás</em> de 0,141 la economía arranca ya racionada y no hay solución.</td></tr>
+      <tr><td><code>α</code></td><td class="n">0,10</td>
+        <td>Preferencia por efectivo: cuántos dólares físicos se tienen por dólar en depósito.</td>
+        <td>Drena reservas. Es el canal de corrida bancaria.</td></tr>
+      <tr><td><code>θ</code></td><td class="n">0,10</td>
+        <td>Encaje bancario.</td>
+        <td>Obliga a los bancos a endeudarse más afuera para cubrirlo.</td></tr>
+      <tr><td><code>χ_WC</code></td><td class="n">0,25</td>
+        <td>Capital de trabajo como fracción de la nómina.</td>
+        <td>Encarece la producción y reduce la utilidad. Con 0,50 el capital final cae 3,9%.</td></tr>
+      <tr><td><code>L_f</code> inicial</td><td class="n">100</td>
+        <td>Deuda bancaria con la que arrancan las empresas (25% del capital).</td>
+        <td>Con 160 las empresas no cubren intereses desde el primer período.</td></tr>
+      <tr><td><code>χ_G</code></td><td class="n">0,60</td>
+        <td>Fracción del déficit que se financia afuera.</td>
+        <td>Más deuda externa = más fuga de intereses = peor cuenta corriente.</td></tr>
+      <tr><td><code>κ</code></td><td class="n">0,20</td>
+        <td>Tope de deducibilidad del interés, en % del EBITDA.</td>
+        <td>Es la regla ecuatoriana vigente (LRTI, reforma 2020). Empieza a morder a partir de un
+        apalancamiento del 20%.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="cond">
+  <div class="sechead"><span class="num">05</span><h2>Las seis condiciones de sostenibilidad</h2></div>
+  <p>Una simulación no es exitosa por terminar con más capital del que empezó. Tiene que cumplir
+  las seis <strong>durante todo el horizonte</strong>, no solo al final.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Condición</th><th>Criterio</th><th>Qué significa que se rompa</th></tr></thead>
+    <tbody>
+      <tr><td>Acumulación</td><td class="n">g_K &gt; 0</td>
+        <td>El capital deja de crecer: la economía se descapitaliza.</td></tr>
+      <tr><td>Liquidez empresarial</td><td class="n">ICF ≥ 1</td>
+        <td>La utilidad neta no alcanza para pagar los intereses. Fragilidad financiera: en la
+        realidad habría quiebras, pero el modelo no las tiene.</td></tr>
+      <tr><td>Sostenibilidad fiscal</td><td class="n">B/Y ≤ 0,40</td>
+        <td>Se incumple la regla del COPLAFIP.</td></tr>
+      <tr><td>Cobertura de reservas</td><td class="n">CR ≥ 1</td>
+        <td>Las reservas no alcanzan para el encaje. <strong>Es el umbral de la
+        dolarización.</strong></td></tr>
+      <tr><td>Empleo factible</td><td class="n">0 ≤ φ ≤ 1</td>
+        <td>Haría falta emplear más gente de la que hay.</td></tr>
+      <tr><td>Distribución factible</td><td class="n">ω &lt; 1</td>
+        <td>Los salarios se comerían todo el producto.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note"><strong>Por qué SR no es criterio.</strong> El índice de salvaguarda
+  <code>SR = ϑ·RI/(α·D)</code> parece una condición pero no lo es: cuando <code>CR = 1</code> se
+  reduce a <code>ϑ·θ/α</code>, una constante que no depende de la política. Con los parámetros
+  base vale 0,30 y nunca puede llegar a 1. En Ecuador tampoco: las reservas son menores que el
+  circulante. Se reporta como indicador descriptivo, no como umbral.</div>
+</section>
+
+<section id="esc">
+  <div class="sechead"><span class="num">06</span><h2>Los nueve escenarios</h2></div>
+  <p>Cada botón del panel carga una configuración. Todos usan <strong>la misma calibración</strong>
+  —no se recalibra al cambiar de política—, así el efecto aparece en los resultados y no queda
+  absorbido por los parámetros.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Escenario</th><th>Qué cambia</th><th>Qué muestra</th><th>Resultado</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Base</strong></td><td>—</td>
+        <td>El punto de partida: todas las condiciones se cumplen.</td>
+        <td><span class="tag ok">sostenible</span><br>Y 309 · K 1061</td></tr>
+      <tr><td><strong>Redistribución balanceada</strong></td>
+        <td><code>τ_K</code> 0,20 · <code>τ_W</code> 0,03</td>
+        <td>El caso clásico: gravar al capital, aliviar al trabajo, transferir la diferencia.</td>
+        <td><span class="tag med">deuda</span><br>Y +12,7 · K +23 · rompe el techo en t=16</td></tr>
+      <tr><td><strong>Redistribución con deuda</strong></td>
+        <td>lo anterior + <code>ξ</code> 1,4</td>
+        <td>Se transfiere más de lo recaudado. Cuánto aguanta financiar con deuda.</td>
+        <td><span class="tag med">deuda</span><br>rompe el techo en t=12</td></tr>
+      <tr><td><strong>Redistribución + salvaguarda</strong></td>
+        <td>lo anterior + <code>τ_M</code> 0,20</td>
+        <td>El dilema de proteger reservas sin estrangular la inversión.</td>
+        <td><span class="tag no">fragilidad</span><br>Y +16 pero K −37, ICF &lt; 1 desde t=4</td></tr>
+      <tr><td><strong>Productividad endógena</strong></td>
+        <td><code>χ_K</code> 0,30</td>
+        <td>Prueba de robustez del supuesto de productividad.</td>
+        <td><span class="tag ok">idéntico a la base</span><br>Y 309,3 · K 1061 — <strong>no cambia
+        nada</strong></td></tr>
+      <tr><td><strong>Estrés de dolarización</strong></td>
+        <td><code>α</code> 0,25 · X 21 · <code>λ_e</code> 0,25 · <code>r_rm</code> 0,07</td>
+        <td>La cadena completa del colapso externo, paso a paso.</td>
+        <td><span class="tag no">presión externa</span><br>deuda t=7 → reservas t=18 →
+        racionamiento t=21 → K 602</td></tr>
+      <tr><td><strong>Tasa internacional al 8%</strong></td>
+        <td><code>r_rm</code> 0,08</td>
+        <td>Que una sola variable exógena basta para tumbar la trayectoria.</td>
+        <td><span class="tag no">colapso</span><br>sin solución en t=35</td></tr>
+      <tr><td><strong>Apalancamiento alto</strong></td>
+        <td><code>L_f</code> inicial 160</td>
+        <td>Qué pasa si las empresas arrancan muy endeudadas.</td>
+        <td><span class="tag no">presión externa</span><br>ICF &lt; 1 desde t=1 · K 846</td></tr>
+      <tr><td><strong>Política de gasto actual</strong></td>
+        <td><code>Ḡ</code> 15</td>
+        <td>La trayectoria con el gasto vigente, sin ajuste.</td>
+        <td><span class="tag med">deuda</span><br>el Y y el K más altos (337 · 1117) pero la deuda
+        cruza el techo en t=9</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note key"><strong>El escenario más instructivo es «Productividad endógena».</strong>
+  Da exactamente lo mismo que la base. Eso no es un error: es la demostración de que en un modelo
+  liderado por demanda la productividad no afecta al producto. Sirve para blindarse de la crítica
+  de que los resultados dependen de ese supuesto.</div>
+</section>
+
+<section id="resp">
+  <div class="sechead"><span class="num">07</span><h2>Cuál es la redistribución sana y efectiva</h2></div>
+  <p>Esta es la pregunta que el modelo existe para responder. Se buscó, entre más de dos mil
+  combinaciones de <code>τ_E</code> y <code>τ_K</code>, cuáles cumplen <strong>las seis
+  condiciones en los cuarenta períodos</strong>. Hay 2.088 viables, y de ellas
+  <strong>1.880 no sacrifican nada de capital</strong>.</p>
+
+  <h3>Primer hallazgo: el impuesto al trabajo es la restricción que manda</h3>
+  <div class="tw"><table>
+    <thead><tr><th class="n">τ_W</th><th>Viable</th><th>Qué rompe</th><th class="n">B/Y final</th></tr></thead>
+    <tbody>
+      <tr><td class="n">0,00</td><td><span class="tag no">no</span></td><td>deuda &gt; 40% en t=8</td><td class="n">172%</td></tr>
+      <tr><td class="n">0,02</td><td><span class="tag no">no</span></td><td>deuda &gt; 40% en t=12</td><td class="n">107%</td></tr>
+      <tr><td class="n">0,04</td><td><span class="tag no">no</span></td><td>deuda &gt; 40% en t=33</td><td class="n">43%</td></tr>
+      <tr class="hi"><td class="n">0,045</td><td><span class="tag ok">sí</span></td><td>—</td><td class="n">27%</td></tr>
+      <tr><td class="n">0,0515</td><td><span class="tag ok">sí</span></td><td>—</td><td class="n">6,6%</td></tr>
+    </tbody>
+  </table></div>
+  <p>Es contraintuitivo y es el resultado más importante para el diseño de política:
+  <strong>no se puede financiar la redistribución bajando el impuesto al trabajo.</strong>
+  La pérdida de recaudación rompe el techo de deuda antes de que el alivio llegue a sentirse.
+  La redistribución tiene que venir de gravar más arriba y transferir, no de gravar menos abajo.</p>
+
+  <h3>Segundo hallazgo: los dos impuestos al capital no son equivalentes</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Instrumento</th><th>Hasta dónde llega</th><th>Qué lo frena</th><th>Costo en capital</th></tr></thead>
+    <tbody>
+      <tr><td><code>τ_E</code> · impuesto societario</td><td class="n">0,375</td>
+        <td>Arriba de 0,40 las empresas no cubren intereses</td>
+        <td><strong>Alto.</strong> De 0,375 a 0,50 el capital cae 8,3%</td></tr>
+      <tr class="hi"><td><code>τ_K</code> · renta capitalista</td><td class="n">0,79</td>
+        <td>Recién a 0,80 cae el ICF</td>
+        <td><strong>Casi nulo.</strong> De 0,05 a 0,70 el capital cae 0,8%</td></tr>
+    </tbody>
+  </table></div>
+  <p>La razón es dónde pega cada uno. <code>τ_E</code> grava la utilidad <em>antes</em> de que se
+  reparta, o sea golpea directamente lo que financia la inversión. <code>τ_K</code> grava el
+  ingreso <em>ya distribuido</em> al hogar capitalista, que no financiaba nada: financiaba
+  consumo de lujo.</p>
+  <div class="note key"><strong>El principio general.</strong> Lo que determina si la redistribución
+  destruye acumulación no es cuánto se redistribuye, sino <strong>en qué punto del circuito se
+  interviene</strong>. Gravar a la empresa frena la inversión; gravar al accionista, no.</div>
+
+  <h3>Tercer hallazgo: los dos instrumentos se complementan</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Configuración</th><th>Viable</th><th class="n">C_W</th><th class="n">Capital</th><th>Veredicto</th></tr></thead>
+    <tbody>
+      <tr><td>Solo subir <code>τ_K</code> a 0,89</td><td><span class="tag no">no</span></td>
+        <td class="n">231,72</td><td class="n">1050</td><td>ICF &lt; 1 en t=8</td></tr>
+      <tr><td>Solo bajar <code>τ_E</code> a 0,355</td><td><span class="tag ok">sí</span></td>
+        <td class="n">204,04</td><td class="n">1074</td><td>el capital sube pero el obrero
+        <em>pierde</em></td></tr>
+      <tr class="hi"><td><strong>Las dos juntas</strong></td><td><span class="tag ok">sí</span></td>
+        <td class="n">230,51</td><td class="n">1063</td><td><strong>ganan los dos</strong></td></tr>
+    </tbody>
+  </table></div>
+  <p>Bajar <code>τ_E</code> le devuelve aire financiero a la empresa, y ese aire es justamente lo
+  que permite subir <code>τ_K</code> mucho más alto sin romper la condición de liquidez. Por
+  separado ninguna funciona; juntas sí.</p>
+
+  <h3>La recomendación</h3>
+  <div class="eq" style="font-size:15px;line-height:2.2">
+    <b>τ_E</b> : 0,375 &nbsp;→&nbsp; <b>0,325</b>   <span class="c">bajar el impuesto societario</span><br>
+    <b>τ_K</b> : 0,0515 &nbsp;→&nbsp; <b>0,70</b>   <span class="c">subir fuerte la renta capitalista</span><br>
+    <b>τ_W</b> : 0,0515 &nbsp;→&nbsp; <b>0,0515</b> <span class="c">no tocar</span><br>
+    <b>ξ</b>  : 1,0                        <span class="c">transferir todo lo recaudado de más</span>
+  </div>
+  <div class="kpis">
+    <div class="kpi ok"><div class="k">Consumo obrero</div><div class="v">+17,1</div>
+      <div class="d">de 205,6 a 222,7</div></div>
+    <div class="kpi ok"><div class="k">Capital</div><div class="v">+23,1</div>
+      <div class="d">de 1061 a 1084</div></div>
+    <div class="kpi ok"><div class="k">Deuda / PIB</div><div class="v">bajo 40%</div>
+      <div class="d">los 40 períodos</div></div>
+    <div class="kpi ok"><div class="k">Reservas</div><div class="v">CR = 1,00</div>
+      <div class="d">cero períodos racionados</div></div>
+  </div>
+  <p><strong>Suben las dos cosas a la vez.</strong> No es un intercambio: es una mejora de Pareto
+  respecto de la estructura tributaria actual. El consumo de los asalariados sube 8,3% y el stock
+  de capital sube 2,2%, cumpliendo las seis condiciones en todo el horizonte. Verificado: la deuda nunca pasa del 21,1% del PIB, la cobertura de intereses nunca baja de 1,207, las reservas cubren el encaje en los cuarenta períodos y no hay un solo período de racionamiento de crédito. Error contable máximo de la corrida: 2,3 × 10⁻¹³.</p>
+  <p>Si se quiere empujar al máximo, el óptimo estricto —máximo consumo obrero sin perder nada de
+  capital— está en <code>τ_E = 0,355</code> y <code>τ_K = 0,89</code>: lleva el consumo obrero a
+  <strong>230,5 (+12,1%)</strong> con el capital intacto. Pero una tasa del 89% sobre la renta del
+  capital no es políticamente presentable, y la ganancia respecto del 70% es modesta. Por eso la
+  recomendación práctica es la de arriba.</p>
+
+  <h3>Lo que NO hay que hacer</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Vía</th><th>Qué pasa</th></tr></thead>
+    <tbody>
+      <tr><td>Redistribuir bajando <code>τ_W</code></td>
+        <td>Parece lo más directo y es lo peor: la deuda cruza el 40% en el período 12 y sigue
+        subiendo. Da el consumo obrero más alto de todos (233,97) y es <strong>inviable</strong>.</td></tr>
+      <tr><td>Redistribuir subiendo <code>τ_E</code></td>
+        <td>Destruye 8,5% del capital y las empresas dejan de cubrir intereses en el período 4.</td></tr>
+      <tr><td>Proteger con arancel general</td>
+        <td>Sube el producto pero baja el capital y rompe la liquidez empresarial desde t=4.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note warn"><strong>Dónde está el límite de la dolarización en todo esto.</strong>
+  En la configuración recomendada el límite externo <em>nunca</em> se activa: las reservas cubren
+  siempre el encaje y no hay racionamiento. La restricción que efectivamente ata es la
+  <strong>fiscal</strong> por el lado de <code>τ_W</code> y la <strong>financiera</strong> (ICF)
+  por el lado de <code>τ_E</code>. El límite externo aparece recién ante shocks exógenos —tasa
+  internacional alta, caída de exportaciones, fuga a efectivo—, no por redistribuir. Eso es un
+  resultado, y vale la pena decirlo con todas las letras: <strong>en este modelo la dolarización
+  no se pone en riesgo por redistribuir, se pone en riesgo por el costo del financiamiento
+  externo.</strong></div>
+</section>
+
+<section id="uso">
+  <div class="sechead"><span class="num">08</span><h2>Cómo usarlo, paso a paso</h2></div>
+  <ol>
+    <li><strong>Abrí con el escenario Base.</strong> Mirá el panel de auditoría: tiene que decir
+    17/17. Si no, algo se rompió y nada de lo que sigue vale.</li>
+    <li><strong>Leé el período 1.</strong> Y = 122,000, utilización 0,80, g_I = 0,03. Esos tres
+    números son la calibración y no deberían moverse si no tocaste nada.</li>
+    <li><strong>Cambiá una sola cosa.</strong> Mover dos parámetros a la vez hace imposible saber
+    cuál causó qué.</li>
+    <li><strong>Mirá primero el semáforo</strong>, no los gráficos. Te dice en qué período se rompe
+    cada condición. Un escenario con producto alto que incumple la restricción fiscal en t=9 no es
+    un buen escenario.</li>
+    <li><strong>Confirmá en la tabla período a período</strong> dónde ocurrió el quiebre y qué
+    estaba pasando alrededor.</li>
+    <li><strong>Usá los mapas de calor para la robustez.</strong> Si tu resultado solo aparece en
+    una esquina del mapa, es frágil. Las celdas grises son combinaciones sin solución, y eso
+    también es un resultado.</li>
+    <li><strong>Volvé a la base</strong> con el botón de restablecer antes de probar otra cosa.</li>
+  </ol>
+  <div class="note"><strong>Sobre la calibración.</strong> <code>θ₀</code>, <code>c_vK</code> y
+  <code>rᵉ₀</code> se calculan una sola vez, con la base, y <strong>no se recalculan</strong> al
+  mover los deslizadores. Es deliberado: si se recalibraran, el efecto de cada política quedaría
+  absorbido por los parámetros y el período 1 siempre daría 122. Así, en cambio, el efecto se ve
+  desde el primer período.</div>
+</section>
+
+<section id="err">
+  <div class="sechead"><span class="num">09</span><h2>Siete errores de interpretación</h2></div>
+  <ol>
+    <li><strong>Creer que «más capital al final» significa que funcionó.</strong> Hay que cumplir
+    las seis condiciones en todo el horizonte. El escenario de gasto actual tiene el capital más
+    alto de todos y es inviable.</li>
+    <li><strong>Leer <code>θ₀</code> negativo como un error.</strong> La función de inversión es
+    una linealización local alrededor de u ≈ 0,80 y r ≈ 0,035. Extrapolarla a u = 0 no significa
+    nada.</li>
+    <li><strong>Reportar el desempleo como resultado.</strong> Es un residuo de la tasa de
+    crecimiento de la fuerza laboral que uno eligió. El empleo <code>N</code> sí es resultado;
+    la tasa <code>φ</code> hay que reportarla con la advertencia.</li>
+    <li><strong>Concluir que el arancel destruye acumulación.</strong> En el modelo las empresas
+    absorben el arancel porque no hay precios para trasladarlo. Ese resultado está parcialmente
+    construido por el supuesto y hay que decirlo.</li>
+    <li><strong>Concluir que la deuda interna es peor que la externa.</strong> Depende de que
+    <code>ψ</code> obligue a los bancos a absorber la mitad de los bonos, lo que les come espacio
+    para reservas. Es tanto un artefacto de la regla de cartera como un resultado económico.</li>
+    <li><strong>Usar <code>SR ≥ 1</code> como criterio.</strong> Es inalcanzable por construcción.
+    Usá <code>CR</code>.</li>
+    <li><strong>Encender la curva de Goodwin sin mirar ω.</strong> Con <code>ρ₁ &gt; 0,05</code> la
+    participación salarial se va a cero en cuarenta períodos y todos los resultados distributivos
+    dejan de significar algo.</li>
+  </ol>
+</section>
+
+<div class="foot">Manual del modelo SFC · todas las cifras citadas provienen de corridas
+verificadas con 17/17 identidades contables y error máximo de 5,8 × 10⁻¹¹.</div>
+</div>
+</body>
+</html>

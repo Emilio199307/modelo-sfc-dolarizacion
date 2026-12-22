@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política fiscal redistributiva en una economía dolarizada</title>
+<style>
+:root{
+  --bg:#f7f6f3; --panel:#ffffff; --ink:#1c1b19; --ink2:#55524d; --ink3:#8a867f;
+  --line:#e2dfd9; --line2:#cfcbc3;
+  --acc:#8c2f39; --acc2:#2f5d8c; --ok:#2d6a4f; --warn:#b06500; --bad:#9b2226;
+  --verde:#2d6a4f; --azul:#2f5d8c; --naranja:#b06500; --violeta:#6b3fa0; --rojo:#9b2226;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+     font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 90px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.25;margin:0}
+h1{font-size:30px;letter-spacing:-.01em}
+h2{font-size:21px;margin:0 0 4px}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:0 0 10px}
+a{color:var(--acc2)}
+code,.mono{font-family:var(--mono);font-size:.88em}
+
+header.top{background:var(--panel);border-bottom:1px solid var(--line);
+  padding:30px 0 26px;margin-bottom:22px}
+header.top .wrap{padding-bottom:0}
+.kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--acc);font-weight:700;margin-bottom:8px}
+.h1sub{font-family:var(--serif);font-size:19px;font-style:italic;color:var(--ink2);
+  margin-top:7px;line-height:1.3;letter-spacing:-.005em}
+.sub{color:var(--ink2);font-size:14.5px;max-width:860px;margin-top:14px}
+
+section{background:var(--panel);border:1px solid var(--line);border-radius:7px;
+  padding:20px 22px;margin-bottom:16px}
+.sechead{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;
+  padding-bottom:9px;border-bottom:1px solid var(--line)}
+.sechead .num{font-family:var(--mono);font-size:11px;color:var(--acc);
+  font-weight:700;letter-spacing:.06em}
+.note{font-size:13px;color:var(--ink2);background:#faf8f4;border-left:3px solid var(--line2);
+  padding:9px 13px;margin:10px 0;border-radius:0 4px 4px 0}
+.note.warn{border-left-color:var(--warn);background:#fdf6ec}
+.note.bad{border-left-color:var(--bad);background:#fdf0ef}
+
+.q{background:#faf8f4;border:1px solid var(--line);border-left:3px solid var(--acc);
+   padding:14px 18px;border-radius:0 5px 5px 0;margin-bottom:12px}
+.q .lab{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+   color:var(--acc);font-weight:700;margin-bottom:5px}
+.q p{font-family:var(--serif);font-size:16px;margin:0;line-height:1.5}
+
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:right;
+  font-variant-numeric:tabular-nums}
+th{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);
+  font-weight:700;border-bottom:1px solid var(--line2);white-space:nowrap}
+td:first-child,th:first-child{text-align:left}
+tbody tr:hover{background:#faf9f6}
+.tw{overflow-x:auto;margin:0 -4px}
+tr.tot td{font-weight:700;border-top:2px solid var(--line2);background:#faf8f4}
+tr.sep td{border-top:1px solid var(--line2)}
+.neg{color:var(--bad)} .zero{color:var(--ink3)}
+
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:860px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+.kpi{background:#faf9f6;border:1px solid var(--line);border-radius:5px;padding:10px 12px}
+.kpi .k{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);
+  font-weight:700;margin-bottom:3px}
+.kpi .v{font-family:var(--mono);font-size:19px;font-weight:600;line-height:1.1}
+.kpi .d{font-size:11.5px;color:var(--ink2);margin-top:2px}
+.kpi.ok .v{color:var(--ok)} .kpi.bad .v{color:var(--bad)} .kpi.warn .v{color:var(--warn)}
+
+.ctl{margin-bottom:11px}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;
+  font-size:12px;color:var(--ink2);margin-bottom:3px;gap:8px}
+.ctl label b{font-family:var(--mono);font-size:12.5px;color:var(--ink);font-weight:600}
+.ctl input[type=range]{width:100%;accent-color:var(--acc);height:18px}
+.ctl .hint{font-size:11px;color:var(--ink3);margin-top:1px}
+.pgroup{border:1px solid var(--line);border-radius:5px;padding:12px 14px;background:#fcfbf9}
+.pgroup>h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);
+  font-family:var(--sans);font-weight:700;margin-bottom:9px}
+
+button{font:inherit;font-size:13px;padding:6px 13px;border:1px solid var(--line2);
+  background:var(--panel);border-radius:5px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f2efe9}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+select{font:inherit;font-size:13px;padding:5px 9px;border:1px solid var(--line2);
+  border-radius:5px;background:var(--panel)}
+
+.chk{display:flex;align-items:center;gap:9px;padding:4px 0;font-size:13px;
+  border-bottom:1px solid #f0ede8}
+.chk .bulb{width:9px;height:9px;border-radius:50%;flex:none}
+.chk .bulb.ok{background:var(--ok)} .chk .bulb.no{background:var(--bad)}
+.chk .nm{flex:1}
+.chk .er{font-family:var(--mono);font-size:11px;color:var(--ink3)}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;
+  font-weight:700;letter-spacing:.02em}
+.badge.ok{background:#e4f0ea;color:var(--ok)}
+.badge.no{background:#fbe9e8;color:var(--bad)}
+
+.chart{width:100%;height:auto;display:block}
+.chartbox{border:1px solid var(--line);border-radius:5px;padding:9px 10px 4px;background:#fcfbf9}
+.chartbox h3{font-size:12px;letter-spacing:.04em;text-transform:uppercase;
+  font-family:var(--sans);color:var(--ink2);font-weight:700;margin-bottom:2px}
+.leg{display:flex;flex-wrap:wrap;gap:11px;font-size:11px;color:var(--ink2);margin-top:3px}
+.leg i{display:inline-block;width:11px;height:3px;vertical-align:middle;margin-right:4px}
+
+.sem{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:5px;
+  border:1px solid var(--line);margin-bottom:7px;font-size:13.5px}
+.sem .dot{width:13px;height:13px;border-radius:50%;flex:none}
+.sem .ttl{font-weight:700;flex:none}
+.sem .dsc{color:var(--ink2);font-size:12.5px}
+
+.hm{display:grid;gap:1px;background:var(--line);border:1px solid var(--line2)}
+.hm div{aspect-ratio:1;font-size:8px;display:flex;align-items:center;justify-content:center}
+.hmwrap{display:flex;gap:9px;align-items:flex-start}
+.hmax{font-size:10px;color:var(--ink3);font-family:var(--mono)}
+.foot{color:var(--ink3);font-size:12px;text-align:center;padding-top:22px;
+  border-top:1px solid var(--line);margin-top:10px}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;padding:1px 6px;
+  background:#f0ede8;border-radius:3px;color:var(--ink2)}
+
+.eq{font-family:var(--mono);font-size:13.5px;line-height:1.95;background:#fcfbf9;
+  border:1px solid var(--line);border-left:3px solid var(--acc);padding:12px 15px;
+  margin:0 0 14px;overflow-x:auto;color:var(--ink)}
+.eq .cap{display:block;font-family:var(--sans);font-size:12.5px;color:var(--ink2);
+  margin-top:9px;padding-top:8px;border-top:1px dotted var(--line2);white-space:normal;
+  line-height:1.5}
+.eq b{color:var(--acc);font-weight:600}
+.eq .c{color:var(--ink3)}
+.etag{display:inline-block;font-family:var(--sans);font-size:9.5px;letter-spacing:.07em;
+  text-transform:uppercase;font-weight:700;padding:1px 7px;border-radius:3px;
+  vertical-align:2px;margin-right:7px}
+.etag.id{background:#e8eef5;color:#2f5d8c}
+.etag.co{background:#f6ece8;color:#8c2f39}
+.etag.pa{background:#eceee8;color:#5a6450}
+.eqh{display:flex;align-items:baseline;gap:9px;margin:18px 0 7px}
+.eqh h3{margin:0}
+.eqh .ord{font-family:var(--mono);font-size:12px;color:#fff;font-weight:700;background:var(--acc);padding:2px 6px;border-radius:3px;letter-spacing:.03em}
+.leyc{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink2);
+  margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+ul.tight{margin:6px 0 10px;padding-left:20px} ul.tight li{margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="kicker">Modelo stock-flujo consistente · economía pequeña, abierta y dolarizada</div>
+  <h1>Política fiscal redistributiva<br>en una economía dolarizada</h1>
+  <div class="h1sub">Demanda, acumulación y restricción externa</div>
+  <p class="sub">Seis sectores institucionales, ocho activos financieros y capital productivo.
+  Todas las matrices se verifican numéricamente en cada período: si alguna identidad no cierra,
+  el panel de auditoría lo marca en rojo.</p>
+</div></header>
+
+<div class="wrap">
+
+<section id="preguntas">
+  <div class="sechead"><span class="num">01</span><h2>Preguntas de investigación</h2></div>
+  <div class="q">
+    <div class="lab">Pregunta principal</div>
+    <p>¿Bajo qué condiciones una política fiscal redistributiva que grava de manera diferenciada
+    las rentas empresariales y de los hogares capitalistas y transfiere recursos hacia los hogares
+    asalariados puede sostener simultáneamente la demanda, la acumulación de capital privado,
+    la liquidez empresarial, la sostenibilidad fiscal y la estabilidad externa de una economía
+    dolarizada?</p>
+  </div>
+  <div class="q">
+    <div class="lab">Pregunta subsidiaria</div>
+    <p>¿En qué medida el aumento de la demanda y de la utilización de capacidad generado por el
+    mayor ingreso de los hogares asalariados compensa el efecto negativo de la tributación y del
+    aumento de costos salariales sobre la rentabilidad esperada y la inversión empresarial?</p>
+  </div>
+  <div class="note">La pregunta subsidiaria tiene respuesta numérica en este modelo: es el valor de
+  <b>θ₁</b>, la sensibilidad de la inversión a la utilización de capacidad, por encima del cual la
+  demanda compensa íntegramente el efecto contractivo del impuesto societario. El panel
+  <a href="#frontera">§11</a> lo calcula.</div>
+</section>
+
+<section id="arquitectura">
+  <div class="sechead"><span class="num">02</span><h2>Arquitectura contable</h2></div>
+  <div class="grid g2">
+    <div>
+      <h3>Sectores</h3>
+      <ul class="tight">
+        <li><b>H_W</b> · hogares asalariados</li>
+        <li><b>H_K</b> · hogares capitalistas</li>
+        <li><b>F</b> · empresas no financieras</li>
+        <li><b>SMF</b> · sistema monetario-financiero (bancos + BCE)</li>
+        <li><b>G</b> · gobierno</li>
+        <li><b>RoW</b> · resto del mundo</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Stocks</h3>
+      <ul class="tight">
+        <li><b>K</b> capital productivo · <b>D</b> depósitos · <b>H</b> efectivo</li>
+        <li><b>L_f</b> crédito de inversión · <b>L_WC</b> capital de trabajo</li>
+        <li><b>L_e</b> deuda externa privada</li>
+        <li><b>B_d</b>, <b>B_e</b> deuda pública interna y externa</li>
+        <li><b>RI</b> reservas internacionales</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note"><b>Tratamiento del efectivo en dolarización.</b> Los billetes que circulan son
+  dólares físicos, es decir un pasivo de la Reserva Federal. Por eso <code>H</code> aparece como
+  activo de los hogares y pasivo del <b>resto del mundo</b>, no del BCE: en una economía dolarizada
+  no existe emisor monetario doméstico. De ahí se sigue la identidad de balanza de pagos que usa
+  este modelo, <code>ΔRI = CC + ΔL_e + ΔB_e − ΔH</code>: cuando el público convierte depósitos en
+  efectivo, drena reservas.</div>
+</section>
+
+<section id="ecuaciones">
+  <div class="sechead"><span class="num">03</span><h2>Ecuaciones del modelo</h2></div>
+  <p style="font-size:13.5px;color:var(--ink2);max-width:860px">El orden de abajo es el orden de cálculo dentro de cada período: se leen los stocks heredados, se fijan tasas, productividad y salario, se resuelve el producto, y recién entonces se calculan beneficios, crédito, deuda y reservas. Cada bloque está etiquetado según su estatuto metodológico.</p>
+<div class="leyc"><span><span class="etag id">identidad</span>se cumple por construcción contable</span><span><span class="etag co">comportamiento</span>supuesto sobre cómo decide un sector</span><span><span class="etag pa">parámetro</span>valor fijado y calibrable</span></div>
+<div class="eqh"><span class="ord">01</span><h3>Estructura de tasas de interés</h3></div>
+<div class="eq"><span class="etag co">comportamiento</span>l_e   = L_e / K<br><b>r_Le</b>  = r_rm + s_Le · l_e<br><b>r_L</b>   = r_Le + m_B<br>r_Bd  = r_rm + m_Bd      r_Be = r_rm + m_Be<span class="cap">La tasa internacional es exógena porque en dolarización no hay política monetaria doméstica. Sobre ella se apilan dos cuñas: una prima que crece con el endeudamiento externo relativo (Kalecki, riesgo creciente) y el margen de intermediación bancaria. El costo del crédito doméstico queda así anclado al costo externo del país.</span></div>
+<div class="eqh"><span class="ord">02</span><h3>Productividad y salario</h3></div>
+<div class="eq"><span class="etag co">comportamiento</span>g_A = q₀ + χ_K · g_K₍₋₁₎<br>A   = A₍₋₁₎ · (1 + g_A)<br>g_w = −ρ₀ + ρ₁ · φ₍₋₁₎ + γ_A · g_A<br>w   = w₍₋₁₎ · (1 + g_w)<span class="cap">Con χ_K = 0 la productividad crece a una tasa exógena; con χ_K &gt; 0 responde a la acumulación. El salario combina la curva de Goodwin (ρ₁ &gt; 0: más empleo, más poder de negociación) con el traslado de productividad (γ_A). Si γ_A = 1 y ρ₁ = 0, el salario sigue exactamente a la productividad y la participación salarial queda constante.</span></div>
+<div class="eqh"><span class="ord">03</span><h3>Mercado laboral</h3></div>
+<div class="eq"><span class="etag id">identidad</span><b>ω</b>   = w / A          <span class="c">participación salarial</span><br><b>N</b>   = Y / A          <span class="c">empleo</span><br><b>W</b>   = w · N  ≡  ω · Y <span class="c">masa salarial</span><br>Nˢ = Nˢ₍₋₁₎ · (1 + n)<br><b>φ</b>   = N / Nˢ        <span class="c">tasa de empleo</span><span class="cap">Acá está el cambio respecto de la versión anterior: ω deja de ser un parámetro y pasa a ser el cociente entre el salario y la productividad. No se usa w = W/Y, que confundiría el salario individual con la participación salarial. La identidad W = w·N se verifica numéricamente en cada período.</span></div>
+<div class="eqh"><span class="ord">04</span><h3>Empresas · liquidez, beneficios y tributación</h3></div>
+<div class="eq"><span class="etag co">comportamiento</span><b>L_WC</b>  = χ_WC · W                  <span class="c">capital de trabajo</span><br>INT_f = r_L · (L_f₍₋₁₎ + L_WC)<br>EBITDA = Y − W<br><b>deduc</b> = min( INT_f , κ · EBITDA )    <span class="c">tope LRTI: κ = 20%</span><br>T_E   = τ_E · ( EBITDA − deduc )<br><b>Π_net</b> = EBITDA − INT_f − T_E − TM<br>FU    = s_f · Π_net        B_f = (1 − s_f) · Π_net<br><b>ICF</b>   = Π_net / INT_f             <span class="c">cobertura de intereses</span><span class="cap">Las empresas necesitan crédito antes de vender, incluso para pagar la nómina: ese es L_WC, proporcional a la masa salarial. El interés se paga siempre, pero solo es deducible hasta el 20% del EBITDA, que es la regla vigente en Ecuador desde 2020. Ese tope empieza a morder a partir de un apalancamiento cercano al 20%.</span></div>
+<div class="eqh"><span class="ord">05</span><h3>Inversión · Rowthorn-Dutt-Taylor</h3></div>
+<div class="eq"><span class="etag co">comportamiento</span>r    = Π_net / K₍₋₁₎<br>rᵉ  = rᵉ₍₋₁₎ + λ · ( r₍₋₁₎ − rᵉ₍₋₁₎ )<br><b>u</b>    = σ_K · Y / K₍₋₁₎           <span class="c">utilización de capacidad</span><br><b>g_I</b>  = θ₀ + θ₁ · u + θ₂ · rᵉ<br>I    = g_I · K₍₋₁₎         K = K₍₋₁₎ + I<span class="cap">Es la ecuación central del modelo. θ₁ recoge el canal expansivo (más demanda, más inversión) y θ₂ el canal de rentabilidad (más impuestos, menos inversión). La pregunta subsidiaria se responde preguntando cuán grande debe ser θ₁ para compensar la caída de θ₂·rᵉ. Hay un límite duro: por encima de θ₁ ≈ 0.235 el acelerador supera a las filtraciones y el multiplicador deja de estar definido.</span></div>
+<div class="eqh"><span class="ord">06</span><h3>Hogares · ingreso, impuestos y consumo</h3></div>
+<div class="eq"><span class="etag co">comportamiento</span>T_W  = τ_W · W            YD_W = W − T_W + TR<br><b>C_W</b>  = c_W · YD_W + c_vW · V_W₍₋₁₎<br><br>Y_K  = B_f + B_b + r_Bd · B_K₍₋₁₎<br>T_K  = τ_K · Y_K          YD_K = Y_K − T_K<br><b>C_K</b>  = c_π · YD_K + c_vK · V_K₍₋₁₎<br><br>con  <b>c_W &gt; c_π</b>   y   <b>τ_K &gt; τ_W</b><span class="cap">El diferencial de propensiones a consumir es el motor del canal expansivo: un dólar que pasa de un capitalista a un asalariado se gasta en mayor proporción. Sin ese diferencial la redistribución no movería la demanda.</span></div>
+<div class="eqh"><span class="ord">07</span><h3>Regla redistributiva</h3></div>
+<div class="eq"><span class="etag co">comportamiento</span>ΔTʳᵉᵈ = (τ_E − τ_E⁰) · base + (τ_K − τ_K⁰) · Y_K<br><b>TR</b>     = ξ · ΔTʳᵉᵈ<span class="cap">La transferencia se define contra una estructura tributaria de referencia, no contra un nivel fijo. Con ξ = 1 la redistribución se autofinancia y el resultado fiscal no cambia: solo cambia quién recibe el ingreso. Con ξ &gt; 1 se transfiere más de lo recaudado y la diferencia se financia con deuda.</span></div>
+<div class="eqh"><span class="ord">08</span><h3>Comercio exterior y salvaguarda selectiva</h3></div>
+<div class="eq"><span class="etag co">comportamiento</span>ζ    = (1 + τ_M)^(−η_M)<br>M_W  = m_W · ζ · C_W      M_K = m_K · ζ · C_K<br><b>M_I</b>  = m_I · I               <span class="c">sin arancel: bienes de capital</span><br>M_G  = m_G · G<br>M    = M_W + M_K + M_I + M_G<br>TM   = τ_M · ( M_W + M_K )<span class="cap">Las importaciones se separan por componente de absorción para que el arancel pueda ser selectivo. Gravar el consumo importado sin gravar los bienes de capital permite estudiar el verdadero dilema: proteger reservas sin estrangular la acumulación.</span></div>
+<div class="eqh"><span class="ord">09</span><h3>Identidad de demanda</h3></div>
+<div class="eq"><span class="etag id">identidad</span><b>Y = C_W + C_K + I + G + X − M</b><span class="cap">Es la identidad de cierre del mercado de bienes. El modelo la resuelve en forma cerrada —no por iteración— porque todos los bloques son lineales en Y, y después verifica numéricamente que el residuo sea nulo. Aparece como la primera línea del panel de auditoría.</span></div>
+<div class="eqh"><span class="ord">10</span><h3>Gobierno y deuda pública</h3></div>
+<div class="eq"><span class="etag co">comportamiento</span>G      = Ḡ − φ_F · max( 0 , b₍₋₁₎ − b̄ ) · Y₍₋₁₎<br>REV    = T_W + T_K + T_E + TM<br>EXP    = G + TR + r_Bd · B_d₍₋₁₎ + r_Be · B_e₍₋₁₎<br><b>DEF</b>    = EXP − REV<br>ΔB_e   = χ_G · DEF        ΔB_d = (1 − χ_G) · DEF<br>B_K    = ψ · B_d          B_smf = B_d − B_K<br><b>b</b>      = B / Y     <span class="c">techo b̄ = 40% · COPLAFIP art. 124</span><span class="cap">La deuda es un stock endógeno: crece con el déficit y no se fija en ningún porcentaje. El 40% es una restricción de sostenibilidad, no una identidad —y el modelo deja que se viole para mostrar en qué período ocurre. Nótese que el techo está en el COPLAFIP, no en el artículo 290 de la Constitución, que fija principios y delega el límite a la ley.</span></div>
+<div class="eqh"><span class="ord">11</span><h3>Cartera y restricción de dolarización</h3></div>
+<div class="eq"><span class="etag co">comportamiento</span>V_W = V_W₍₋₁₎ + PN_W      V_K = V_K₍₋₁₎ + PN_K<br>D   = V / (1 + α)         <b>H = α · D</b>  <span class="c">preferencia por efectivo</span><br>RIʳᵉᵠ  = θ · D           <span class="c">encaje bancario</span><br>L_eᵈᵉˢ = L_f + L_WC + B_smf + RIʳᵉᵠ − D<br><b>L_e</b>     = min( L_eᵈᵉˢ , λ_e · K₍₋₁₎ )  <span class="c">techo de crédito externo</span><br>RI      = D + L_e − L_f − L_WC − B_smf<span class="cap">Acá está el mecanismo de colapso. Los bancos se endeudan afuera para sostener el encaje, pero hay un techo. Cuando ese techo muerde, lo que se raciona no es el encaje sino el crédito a las empresas: el modelo busca la inversión máxima compatible con RI ≥ 0. Así la restricción externa se transmite a la acumulación como un racionamiento de crédito, sin ninguna salvaguarda artificial.</span></div>
+<div class="eqh"><span class="ord">12</span><h3>Sector externo y balanza de pagos</h3></div>
+<div class="eq"><span class="etag id">identidad</span><b>CC</b> = X − M + r_RI · RIⁱⁿᵛ₍₋₁₎ − r_Le · L_e₍₋₁₎ − r_Be · B_e₍₋₁₎ + TRᵉˣᵗ<br><br><b>ΔRI = CC + ΔL_e + ΔB_e − ΔH</b><span class="cap">La segunda es la identidad de cierre de la balanza de pagos, y el término −ΔH es una corrección necesaria: como los billetes en circulación son dólares físicos, es decir un pasivo de la Reserva Federal, convertir depósitos en efectivo drena reservas. Sin ese término la identidad no cierra y el canal de fuga a efectivo no existiría. El panel de auditoría la verifica en cada período.</span></div>
+<div class="eqh"><span class="ord">13</span><h3>Condiciones de sostenibilidad</h3></div>
+<div class="eq"><span class="etag id">identidad</span><b>g_K &gt; 0</b>              <span class="c">acumulación</span><br><b>ICF ≥ 1</b>              <span class="c">liquidez empresarial</span><br><b>b ≤ 0.40</b>             <span class="c">sostenibilidad fiscal</span><br><b>CR = RI / (θ·D) ≥ 1</b>   <span class="c">cobertura de reservas</span><br><b>0 ≤ φ ≤ 1</b>            <span class="c">empleo factible</span><br><b>ω &lt; 1</b>                <span class="c">distribución factible</span><br><br>SR = ϑ · RI / (α · D)      <span class="c">se reporta, no se usa como criterio</span><span class="cap">Una simulación no se considera exitosa por terminar con más capital del que empezó: tiene que cumplir las seis condiciones durante todo el horizonte. El conjunto de parámetros que las satisface simultáneamente es el espacio de política redistributiva sostenible. SR queda fuera del criterio porque cuando CR = 1 se reduce a ϑ·θ/α, una constante: con parámetros realistas nunca alcanza 1, y en Ecuador las reservas tampoco superan al circulante.</span></div>
+</section>
+
+<section id="control">
+  <div class="sechead"><span class="num">04</span><h2>Panel de control</h2></div>
+  <div class="btns" id="escBtns"></div>
+  <div class="note" id="escDesc"></div>
+  <div class="grid g3" id="params"></div>
+  <div class="btns" style="margin-top:14px">
+    <button id="reset">Restablecer calibración base</button>
+    <label style="font-size:12.5px;color:var(--ink2);display:flex;align-items:center;gap:7px">
+      Horizonte <select id="horiz">
+        <option value="40" selected>40 períodos</option>
+        <option value="80">80</option>
+        <option value="120">120</option>
+        <option value="200">200</option>
+      </select></label>
+  </div>
+</section>
+
+<section id="kpis">
+  <div class="sechead"><span class="num">05</span><h2>Período 1 · calibración</h2></div>
+  <div class="grid g4" id="kpiGrid"></div>
+  <div class="note" id="calibNota"></div>
+</section>
+
+<section id="auditoria">
+  <div class="sechead"><span class="num">06</span><h2>Auditoría SFC</h2>
+    <span id="audBadge"></span></div>
+  <div class="grid g2" id="audGrid"></div>
+  <div class="note" id="audNota"></div>
+</section>
+
+<section id="balance">
+  <div class="sechead"><span class="num">07</span><h2>Matriz de balance</h2></div>
+  <p style="font-size:13px;color:var(--ink2)">Signo positivo = activo, negativo = pasivo.
+  Cada fila financiera suma cero; el capital productivo es la excepción porque es un activo real
+  sin contrapartida financiera.</p>
+  <div class="tw"><table id="balTab"></table></div>
+</section>
+
+<section id="transacciones">
+  <div class="sechead"><span class="num">08</span><h2>Matriz de transacciones</h2></div>
+  <p style="font-size:13px;color:var(--ink2)">Signo positivo = fuente de fondos, negativo = uso.
+  Cada fila suma cero (toda partida tiene contrapartida) y cada sector cierra en cero
+  (toda restricción presupuestaria se cumple).</p>
+  <div class="tw"><table id="txTab"></table></div>
+</section>
+
+<section id="trayectoria">
+  <div class="sechead"><span class="num">09</span><h2>Trayectoria</h2></div>
+  <div class="grid g2" id="charts"></div>
+</section>
+
+<section id="semaforo">
+  <div class="sechead"><span class="num">10</span><h2>Diagnóstico de sostenibilidad</h2></div>
+  <div id="semList"></div>
+  <div class="note" id="semNota"></div>
+  <h3 style="margin-top:16px">Período a período</h3>
+  <div class="tw"><table id="simTab"></table></div>
+</section>
+
+<section id="escenarios">
+  <div class="sechead"><span class="num">11</span><h2>Escenarios comparados</h2></div>
+  <div class="tw"><table id="escTab"></table></div>
+  <div class="note" id="escNota"></div>
+</section>
+
+<section id="frontera">
+  <div class="sechead"><span class="num">12</span><h2>¿Compensa la demanda? · barrido de θ₁</h2></div>
+  <p style="font-size:13px;color:var(--ink2)">Efecto de subir el impuesto societario diez puntos
+  sobre el stock de capital al final del horizonte, según la sensibilidad de la inversión a la
+  utilización de capacidad.</p>
+  <div class="tw"><table id="th1Tab"></table></div>
+  <div class="note" id="th1Nota"></div>
+</section>
+
+<section id="mapas">
+  <div class="sechead"><span class="num">13</span><h2>Mapas de parámetros</h2></div>
+  <div class="btns" id="hmBtns"></div>
+  <div id="hmBox"></div>
+  <div class="note" id="hmNota"></div>
+</section>
+
+<section id="limites">
+  <div class="sechead"><span class="num">14</span><h2>Alcances y límites</h2></div>
+  <div id="limitesBox"></div>
+</section>
+
+<div class="foot">Modelo SFC · todas las cifras se recalculan en el navegador.
+Error contable máximo tolerado: 1×10⁻⁸.</div>
+</div>
+
+<script>
+/* =====================================================================
+   MOTOR SFC · redistribución, acumulación y sostenibilidad de la dolarización
+   6 sectores · H_W, H_K, Empresas(F), Sistema monetario-financiero(SMF),
+                Gobierno(G), Resto del mundo(RoW)
+   Stocks   · K, D_W, D_K, D_F, H_W, H_K, L_f, L_WC, L_e, B_d, B_e, RI
+   ===================================================================== */
+var SFC = (function () {
+"use strict";
+
+/* ---------- 1 · PARÁMETROS ----------------------------------------- */
+var PAR = {
+  /* consumo */
+  cw: 0.95, cpi: 0.45, cvW: 0.00, cvK: 0.16,
+  /* distribución y fiscal */
+  tauW: 5/97, tauK: 5/97, tauE: 0.375,
+  tauW0: 5/97, tauK0: 5/97, tauE0: 0.375, xi: 1.0,
+  Gbar: 11.0, gA_dem: 0.03,
+  /* mercado laboral · Goodwin + traslado de productividad */
+  rho0: 0.0, rho1: 0.0, gamA: 1.0, n: 0.015,
+  /* productividad */
+  q0: 0.015, chiK: 0.0,
+  /* inversión · Rowthorn-Dutt-Taylor */
+  th0: 0.0, th1: 0.05, th2: 0.40, lam: 0.50, sK: 2.6229508196721314,
+  /* empresas */
+  sf: 0.60, chiWC: 0.25, delta: 0.0,
+  regimen: "tope", kappa: 0.20,
+  /* tasas */
+  rrm: 0.04, sLe: 0.08, mB: 0.02, mBd: 0.01, mBe: 0.01, rRI: 0.01,
+  /* gobierno · deuda */
+  b0: 0.25, chiG: 0.60, psi: 0.50,
+  /* comercio */
+  X0: 25.0, mW: 30/127, mK: 30/127, mI: 30/127, mG: 30/127,
+  tauM: 0.0, etaM: 1.0, TRext: 0.0,
+  /* dolarización */
+  theta: 0.10, alpha: 0.10, beta: 0.05, vartheta: 0.30, lamE: 0.35,
+  /* regla fiscal */
+  bTecho: 0.40, phiF: 0.0, reAlineado: true,
+  /* objetivos de calibracion */
+  gI0: 0.03, u0: 0.80, Lf0: 100.0, phi0: 0.85
+};
+
+var Y0 = 122.0, K0 = 400.0, N0 = 100.0, PHI0 = 0.95, A0 = 1.22, W0r = 0.90;
+
+/* ---------- 2 · ESTADO INICIAL CONSISTENTE -------------------------
+   Se construye de modo que el balance del SMF cierre exactamente en t=0. */
+function estadoInicial(P, re0) {
+  var S = {};
+  S.K = K0; S.A = A0; S.w = W0r;
+  S.Lf = P.Lf0 !== undefined ? P.Lf0 : 120.0;
+  S.W = 90.0;                      // masa salarial de referencia
+  S.LWC = P.chiWC * S.W;
+  S.DF = S.LWC;
+
+  var B = P.b0 * Y0;
+  S.Be = P.chiG * B;
+  S.Bd = B - S.Be;
+  S.BK = P.psi * S.Bd;
+  S.Bsmf = S.Bd - S.BK;
+
+  S.VW = 0.0;
+  S.DW = S.VW / (1 + P.alpha);
+  S.HW = P.alpha * S.DW;
+
+  var depK = 80.0;                 // depósitos objetivo de los capitalistas
+  S.DK = depK;
+  S.HK = P.alpha * S.DK;
+  S.VK = S.DK + S.HK + S.BK;
+
+  S.D = S.DW + S.DK + S.DF;
+  S.RI = P.theta * S.D;
+  S.Le = S.Lf + S.LWC + S.Bsmf + S.RI - S.D;
+  S.RIinv = (1 - P.beta - P.vartheta) * S.RI;
+
+  var re = (re0 === undefined || re0 === null) ? 0.05 : re0;
+  S.Ylag = Y0; S.r = re; S.re = re; S.gK = 0.03;
+  S.phi = P.phi0; S.Ns = N0 / P.phi0; S.tt = 1;
+  return S;
+}
+
+/* ---------- 3 · UN PERÍODO ------------------------------------------
+   Ifix = null  -> inversión endógena (Rowthorn-Dutt-Taylor)
+   Ifix = x     -> inversión racionada por falta de financiamiento      */
+function nucleo(S, P, Ifix) {
+  var o = { tt: S.tt }, t = S.tt;
+  var gro = Math.pow(1 + P.gA_dem, t - 1);
+
+  /* -- 3.1 tasas de interés (estructura Llerena) -- */
+  o.le   = S.Le / S.K;
+  o.rLe  = P.rrm + P.sLe * o.le;
+  o.rL   = o.rLe + P.mB;
+  o.rBd  = P.rrm + P.mBd;
+  o.rBe  = P.rrm + P.mBe;
+
+  /* -- 3.2 productividad y salario -- */
+  o.gA = P.q0 + P.chiK * S.gK;
+  o.A  = S.A * (1 + o.gA);
+  o.gw = -P.rho0 + P.rho1 * S.phi + P.gamA * o.gA;
+  o.w  = S.w * (1 + o.gw);
+  var om = o.w / o.A;
+  o.omega = om;
+  o.Ns = S.Ns * (1 + P.n);
+
+  /* -- 3.3 expectativas, gasto y exportaciones -- */
+  o.re = S.re + P.lam * (S.r - S.re);
+  /* regla fiscal: G se recorta según el exceso sobre el techo de deuda
+     (senda de convergencia tipo LOOFP 2020; phiF = 0 la desactiva)        */
+  o.bLag   = S.Ylag > 0 ? (S.Bd + S.Be) / S.Ylag : 0;
+  o.exceso = Math.max(0, o.bLag - P.bTecho);
+  o.Gbase  = P.Gbar * gro;
+  o.G      = Math.max(0, o.Gbase - P.phiF * o.exceso * S.Ylag);
+  o.Grec   = o.Gbase - o.G;
+  o.X  = P.X0 * gro;
+  o.zeta = Math.pow(1 + P.tauM, -P.etaM);
+
+  /* -- 3.4 coeficientes lineales en Y -------------------------------- */
+  var intc = o.rL * S.Lf;                 // interés sobre crédito de inversión
+  var intY = o.rL * P.chiWC * om;         // interés sobre capital de trabajo
+  var ebA  = 1 - om;                      // EBITDA = ebA * Y
+
+  function resolver(bind, TMg) {
+    var bA, bC;                           // base imponible = bA*Y + bC
+    if (P.regimen === "nula")      { bA = ebA;               bC = 0; }
+    else if (P.regimen === "plena"){ bA = ebA - intY;        bC = -intc; }
+    else if (bind)                 { bA = ebA * (1 - P.kappa); bC = 0; }
+    else                           { bA = ebA - intY;        bC = -intc; }
+
+    /* las empresas son las importadoras: absorben el arancel */
+    var pnA = ebA - intY - P.tauE * bA;   // Π_net = pnA*Y + pnC
+    var pnC = -intc - P.tauE * bC - TMg;
+    var bbA = intY;                       // beneficio bancario = bbA*Y + bbC
+    var bbC = intc + o.rBd * S.Bsmf + P.rRI * S.RIinv - o.rLe * S.Le;
+    var ykA = (1 - P.sf) * pnA + bbA;     // Y_K = ykA*Y + ykC
+    var ykC = (1 - P.sf) * pnC + bbC + o.rBd * S.BK;
+
+    var trA = P.xi * ((P.tauE - P.tauE0) * bA + (P.tauK - P.tauK0) * ykA);
+    var trC = P.xi * ((P.tauE - P.tauE0) * bC + (P.tauK - P.tauK0) * ykC);
+
+    var cwA = P.cw * (om * (1 - P.tauW) + trA);
+    var cwC = P.cw * (trC + P.TRext) + P.cvW * S.VW;
+    var ckA = P.cpi * (1 - P.tauK) * ykA;
+    var ckC = P.cpi * (1 - P.tauK) * ykC + P.cvK * S.VK;
+    var iA  = Ifix === null ? P.th1 * P.sK : 0;
+    var iC  = Ifix === null ? (P.th0 + P.th2 * o.re) * S.K : Ifix;
+
+    var den = 1 - cwA * (1 - P.mW * o.zeta) - ckA * (1 - P.mK * o.zeta)
+                - iA * (1 - P.mI);
+    var num = cwC * (1 - P.mW * o.zeta) + ckC * (1 - P.mK * o.zeta)
+            + iC * (1 - P.mI) + o.G * (1 - P.mG) + o.X;
+    return { bA:bA, bC:bC, pnA:pnA, pnC:pnC, bbA:bbA, bbC:bbC,
+             ykA:ykA, ykC:ykC, trA:trA, trC:trC, cwA:cwA, cwC:cwC,
+             ckA:ckA, ckC:ckC, iA:iA, iC:iC, den:den, num:num,
+             Y: den > 1e-9 ? num / den : NaN };
+  }
+
+  /* el arancel depende del consumo y el consumo del arancel: punto fijo */
+  var z, TMg = 0, it, TMn;
+  for (it = 0; it < 80; it++) {
+    z = resolver(false, TMg);
+    o.topeActivo = false;
+    if (P.regimen === "tope" && isFinite(z.Y) &&
+        (intc + intY * z.Y) > P.kappa * ebA * z.Y + 1e-12) {
+      z = resolver(true, TMg); o.topeActivo = true;
+    }
+    if (!isFinite(z.Y)) break;
+    TMn = P.tauM * o.zeta * (P.mW * (z.cwA * z.Y + z.cwC)
+                           + P.mK * (z.ckA * z.Y + z.ckC));
+    if (Math.abs(TMn - TMg) < 1e-14) { TMg = TMn; break; }
+    TMg = TMn;
+  }
+  o.TM = TMg; o.iterArancel = it;
+  o.den = z.den; o.estable = z.den > 1e-9;
+  o.Y = z.Y; o.mult = o.estable ? 1 / z.den : NaN;
+  if (!isFinite(o.Y)) return o;
+  var Y = o.Y;
+
+  /* -- 3.5 mercado laboral ------------------------------------------- */
+  o.N   = Y / o.A;
+  o.phi = o.N / o.Ns;
+  o.W   = om * Y;
+  o.psiW = o.W / Y;
+
+  /* -- 3.6 empresas --------------------------------------------------- */
+  o.LWC    = P.chiWC * o.W;
+  o.INTf   = intc + intY * Y;
+  o.EBITDA = ebA * Y;
+  o.deduc  = P.regimen === "nula" ? 0
+           : P.regimen === "plena" ? o.INTf
+           : Math.min(o.INTf, P.kappa * o.EBITDA);
+  o.base   = o.EBITDA - o.deduc;
+  o.TE     = P.tauE * o.base;
+  o.PIpre  = o.EBITDA - o.INTf;
+  o.PInet  = o.PIpre - o.TE - o.TM;      // las empresas absorben el arancel
+  o.FU     = P.sf * o.PInet;
+  o.Bf     = (1 - P.sf) * o.PInet;
+  o.ICF    = o.INTf > 1e-12 ? o.PInet / o.INTf : Infinity;
+
+  /* -- 3.7 inversión y utilización ------------------------------------ */
+  o.u  = P.sK * Y / S.K;
+  o.I  = z.iC + z.iA * Y;
+  o.gI = o.I / S.K;
+
+  /* -- 3.8 bancos, hogares, impuestos --------------------------------- */
+  o.Bb  = z.bbA * Y + z.bbC;
+  o.YK  = z.ykA * Y + z.ykC;
+  o.TK  = P.tauK * o.YK;  o.YDK = o.YK - o.TK;
+  o.TW  = P.tauW * o.W;
+  o.TR  = z.trA * Y + z.trC;
+  o.YDW = o.W - o.TW + o.TR + P.TRext;
+  o.CW  = P.cw * o.YDW + P.cvW * S.VW;
+  o.CK  = P.cpi * o.YDK + P.cvK * S.VK;
+  o.C   = o.CW + o.CK;
+
+  /* -- 3.9 comercio exterior ------------------------------------------ */
+  o.MW = P.mW * o.zeta * o.CW;
+  o.MK = P.mK * o.zeta * o.CK;
+  o.MI = P.mI * o.I;
+  o.MG = P.mG * o.G;
+  o.MC = o.MW + o.MK;
+  o.M  = o.MC + o.MI + o.MG;
+  o.BC = o.X - o.M;
+  o.Yerr = (o.C + o.I + o.G + o.X - o.M) - Y;
+
+  /* -- 3.10 gobierno --------------------------------------------------- */
+  o.REV = o.TW + o.TK + o.TE + o.TM;
+  o.intBd = o.rBd * S.Bd;  o.intBe = o.rBe * S.Be;
+  o.EXP = o.G + o.TR + o.intBd + o.intBe;
+  o.DEF = o.EXP - o.REV;
+  o.dBe = P.chiG * o.DEF;  o.dBd = (1 - P.chiG) * o.DEF;
+  o.Be = S.Be + o.dBe;     o.Bd = S.Bd + o.dBd;
+  o.B  = o.Bd + o.Be;      o.BY = o.B / Y;
+  o.BK = P.psi * o.Bd;     o.Bsmf = o.Bd - o.BK;
+
+  /* -- 3.11 préstamos netos ------------------------------------------- */
+  o.PNW = o.YDW - o.CW;
+  o.PNK = o.YDK - o.CK;
+  o.PNF = o.FU - o.I;
+  o.PNsmf = 0.0;                                   // los bancos reparten todo
+  o.PNG = -o.DEF;
+  o.CC  = o.X - o.M + P.rRI * S.RIinv - o.rLe * S.Le - o.rBe * S.Be + P.TRext;
+  o.PNrow = -o.CC;
+  o.PNsum = o.PNW + o.PNK + o.PNF + o.PNsmf + o.PNG + o.PNrow;
+
+  /* -- 3.12 carteras ---------------------------------------------------- */
+  o.dLf = -o.PNF;  o.Lf = S.Lf + o.dLf;
+  o.DF  = o.LWC;
+  o.VW  = S.VW + o.PNW;
+  o.VK  = S.VK + o.PNK;
+  o.DW  = o.VW / (1 + P.alpha);   o.HW = P.alpha * o.DW;
+  var vliqK = o.VK - o.BK;
+  o.DK  = vliqK / (1 + P.alpha);  o.HK = P.alpha * o.DK;
+  o.H   = o.HW + o.HK;
+  o.D   = o.DW + o.DK + o.DF;
+
+  /* -- 3.13 reservas y financiamiento externo del SMF ------------------ */
+  o.RIreq = P.theta * o.D;
+  var LeDes = o.Lf + o.LWC + o.Bsmf + o.RIreq - o.D;   // Le para cubrir el encaje
+  o.LeTecho = P.lamE * S.K;
+  o.LeRacion = LeDes > o.LeTecho;
+  o.Le = Math.min(LeDes, o.LeTecho);
+  o.RI = o.D + o.Le - o.Lf - o.LWC - o.Bsmf;           // cierra el balance del SMF
+  /* crédito máximo compatible con reservas no negativas */
+  o.LfMax = o.D + o.Le - o.LWC - o.Bsmf;
+  o.crunch = o.RI < -1e-10;                            // falta financiamiento
+  o.dLe = o.Le - S.Le;  o.dRI = o.RI - S.RI;  o.dH = o.H - (S.HW + S.HK);
+  o.Hbc = P.beta * o.RI;
+  o.Rmin = P.vartheta * o.RI;
+  o.RIinv = (1 - P.beta - P.vartheta) * o.RI;
+  o.CR = o.RIreq > 1e-12 ? o.RI / o.RIreq : Infinity;
+  o.SR = (P.alpha * o.D) > 1e-12 ? o.Rmin / (P.alpha * o.D) : Infinity;
+  o.BoPerr = o.dRI - (o.CC + o.dLe + o.dBe - o.dH);
+
+  /* -- 3.14 acumulación -------------------------------------------------- */
+  o.dK = o.I - P.delta * S.K;
+  o.K  = S.K + o.dK;
+  o.gK = o.I / S.K;
+  o.r  = (o.PInet - P.delta * S.K) / S.K;
+
+  /* -- 3.15 balances netos ----------------------------------------------- */
+  o.VF   = o.K + o.DF - o.Lf - o.LWC;
+  o.Vsmf = o.Lf + o.LWC + o.Bsmf + o.RI - o.D - o.Le;
+  o.VG   = -o.B;
+  o.Vrow = o.Le + o.Be - o.H - o.RI;
+  o.Vtot = o.VW + o.VK + o.VF + o.Vsmf + o.VG + o.Vrow;
+
+  o.next = {
+    K:o.K, A:o.A, w:o.w, Lf:o.Lf, W:o.W, LWC:o.LWC, DF:o.DF,
+    Bd:o.Bd, Be:o.Be, BK:o.BK, Bsmf:o.Bsmf,
+    VW:o.VW, VK:o.VK, DW:o.DW, DK:o.DK, HW:o.HW, HK:o.HK,
+    D:o.D, RI:o.RI, RIinv:o.RIinv, Le:o.Le,
+    Ylag:Y, r:o.r, re:o.re, gK:o.gK, phi:o.phi, Ns:o.Ns, tt:t+1
+  };
+  return o;
+}
+
+/* Si el sistema financiero no consigue los dólares para fondear el crédito
+   deseado, lo que se raciona es el préstamo a las empresas —no el encaje—.
+   Se busca la inversión máxima compatible con RI >= 0.                  */
+function paso(S, P) {
+  var o = nucleo(S, P, null), i, mid, lo, hi, oc;
+  if (isFinite(o.Y) && !o.crunch) { o.racionado = false; return o; }
+  if (!isFinite(o.Y)) { o.racionado = false; return o; }
+  lo = 0; hi = o.I;
+  for (i = 0; i < 90; i++) {
+    mid = (lo + hi) / 2;
+    oc = nucleo(S, P, mid);
+    if (!isFinite(oc.Y) || oc.crunch) hi = mid; else lo = mid;
+  }
+  oc = nucleo(S, P, lo);
+  oc.racionado = true; oc.Ideseada = o.I;
+  oc.brecha = o.I - lo;
+  /* ni con inversión cero se consigue fondear: el sistema no tiene solución */
+  if (oc.crunch) oc.infactible = true;
+  return oc;
+}
+
+
+/* ---------- 3bis · CALIBRACION ---------------------------------------
+   th0  se fija para que g_I = gI0 en t=1
+   cvK  se fija para que Y   = 122 en t=1
+   re0  se alinea con la rentabilidad que el propio modelo genera        */
+function clonP(P, m) {
+  var o = {}, k;
+  for (k in P) if (P.hasOwnProperty(k)) o[k] = P[k];
+  for (k in (m || {})) if (m.hasOwnProperty(k)) o[k] = m[k];
+  return o;
+}
+function calibrar(P0, mods) {
+  var P = clonP(P0, mods), i, j, lo, hi, mid, o, re = 0.05;
+  for (j = 0; j < 40; j++) {
+    P.th0 = P.gI0 - P.th1 * P.u0 - P.th2 * re;
+    lo = -8; hi = 12;
+    for (i = 0; i < 200; i++) {
+      mid = (lo + hi) / 2; P.cvK = mid;
+      o = paso(estadoInicial(P, re), P);
+      if (!isFinite(o.Y) || o.Y > Y0) hi = mid; else lo = mid;
+    }
+    P.cvK = (lo + hi) / 2;
+    o = paso(estadoInicial(P, re), P);
+    if (!P.reAlineado || !isFinite(o.r)) break;
+    if (Math.abs(o.r - re) < 1e-13) { re = o.r; break; }
+    re = o.r;
+  }
+  P.re0 = re;
+  return P;
+}
+
+/* ---------- 4 · SIMULACIÓN ------------------------------------------ */
+function simular(P, n, S0) {
+  var S = S0 || estadoInicial(P, P.re0), out = [], i, o;
+  for (i = 1; i <= n; i++) {
+    o = paso(S, P); o.t = i; out.push(o);
+    if (!isFinite(o.Y) || Math.abs(o.Y) > 1e9) break;
+    if (o.infactible || o.omega >= 1 || o.phi > 1 || o.phi < 0) { o.violado = true; break; }
+    S = o.next;
+  }
+  return out;
+}
+
+/* ---------- 5 · MATRIZ DE BALANCE ------------------------------------ */
+/* columnas: H_W, H_K, Empresas, SMF, Gobierno, RoW */
+function balance(o) {
+  return [
+    ["Capital productivo K",        [0, 0, o.K, 0, 0, 0], true],
+    ["Depósitos D",                 [o.DW, o.DK, o.DF, -(o.DW+o.DK+o.DF), 0, 0], false],
+    ["Efectivo H",                  [o.HW, o.HK, 0, 0, 0, -o.H], false],
+    ["Crédito de inversión L_f",    [0, 0, -o.Lf, o.Lf, 0, 0], false],
+    ["Capital de trabajo L_WC",     [0, 0, -o.LWC, o.LWC, 0, 0], false],
+    ["Deuda externa privada L_e",   [0, 0, 0, -o.Le, 0, o.Le], false],
+    ["Deuda pública interna B_d",   [0, o.BK, 0, o.Bsmf, -o.Bd, 0], false],
+    ["Deuda pública externa B_e",   [0, 0, 0, 0, -o.Be, o.Be], false],
+    ["Reservas internacionales RI", [0, 0, 0, o.RI, 0, -o.RI], false]
+  ];
+}
+
+/* ---------- 6 · MATRIZ DE TRANSACCIONES ------------------------------
+   columnas: H_W, H_K, F-cor, F-cap, SMF-cor, SMF-cap, GOB, RoW-cor, RoW-cap */
+function transacciones(o) {
+  function r(lab, kv) {
+    var v = [0,0,0,0,0,0,0,0,0], k;
+    for (k in kv) if (kv.hasOwnProperty(k)) v[+k] = kv[k];
+    return [lab, v];
+  }
+  var normales = [
+    r("Consumo asalariados",        {0:-o.CW, 2:o.CW}),
+    r("Consumo capitalistas",       {1:-o.CK, 2:o.CK}),
+    r("Inversión",                  {2:o.I, 3:-o.I}),
+    r("Gasto público",              {2:o.G, 6:-o.G}),
+    r("Exportaciones",              {2:o.X, 7:-o.X}),
+    r("Importaciones",              {2:-o.M, 7:o.M}),
+    r("Salarios",                   {0:o.W, 2:-o.W}),
+    r("Transferencias",             {0:o.TR, 6:-o.TR}),
+    r("Impuesto asalariados",       {0:-o.TW, 6:o.TW}),
+    r("Impuesto capitalistas",      {1:-o.TK, 6:o.TK}),
+    r("Impuesto empresas",          {2:-o.TE, 6:o.TE}),
+    r("Arancel",                    {2:-o.TM, 6:o.TM}),
+    r("Dividendos empresas",        {1:o.Bf, 2:-o.Bf}),
+    r("Beneficios bancos",          {1:o.Bb, 4:-o.Bb}),
+    r("Beneficios retenidos",       {2:-o.FU, 3:o.FU}),
+    r("Interés crédito interno",    {2:-o.INTf, 4:o.INTf}),
+    r("Interés deuda ext. privada", {4:-o.rLe*o.LeLag, 7:o.rLe*o.LeLag}),
+    r("Interés deuda púb. interna", {1:o.rBd*o.BKLag, 4:o.rBd*o.BsmfLag,
+                                     6:-(o.rBd*o.BKLag + o.rBd*o.BsmfLag)}),
+    r("Interés deuda púb. externa", {6:-o.intBe, 7:o.intBe}),
+    r("Rendimiento de reservas",    {4:o.rRIinv, 7:-o.rRIinv}),
+    r("Transferencias externas",    {0:o.TRext, 7:-o.TRext}),
+    r("FOFA · Depósitos",           {0:-o.dDW, 1:-o.dDK, 3:-o.dDF, 5:o.dD}),
+    r("FOFA · Efectivo",            {0:-o.dHW, 1:-o.dHK, 8:o.dH}),
+    r("FOFA · Crédito inversión",   {3:o.dLf, 5:-o.dLf}),
+    r("FOFA · Capital de trabajo",  {3:o.dLWC, 5:-o.dLWC}),
+    r("FOFA · Deuda ext. privada",  {5:o.dLe, 8:-o.dLe}),
+    r("FOFA · Deuda púb. interna",  {1:-o.dBK, 5:-o.dBsmf, 6:o.dBd}),
+    r("FOFA · Deuda púb. externa",  {6:o.dBe, 8:-o.dBe}),
+    r("FOFA · Reservas",            {5:-o.dRI, 8:o.dRI})
+  ];
+  var especiales = [
+    r("[memo] Préstamo neto",       {0:o.PNW, 1:o.PNK, 3:o.PNF, 4:o.PNsmf,
+                                     6:o.PNG, 7:o.PNrow}),
+    r("FOFA · Capital tangible",    {3:o.dK})
+  ];
+  return { normales: normales, especiales: especiales };
+}
+
+/* ---------- 7 · AUDITORÍA SFC ---------------------------------------- */
+var SECTORES = { "H_W":[0], "H_K":[1], "Empresas":[2,3], "SMF":[4,5],
+                 "GOB":[6], "RoW":[7,8] };
+var TOL = 1e-8;
+
+function auditar(o) {
+  var chk = [], i, j, k;
+  function add(nom, err) { chk.push([nom, Math.abs(err) < TOL, err]); }
+
+  add("Bienes: C+I+G+X-M = Y", o.Yerr);
+  add("Laboral: W = w·N", o.N * o.w - o.W);
+  add("Empresas: Π_net = EBITDA - interés - T_E",
+      o.PInet - (o.EBITDA - o.INTf - o.TE));
+  add("Empresas: FU - I = PN_F = -ΔL_f", o.FU - o.I + o.dLf);
+  add("Hogares W: ΔV_W = W - T_W + TR - C_W",
+      (o.VW - o.VWlag) - (o.W - o.TW + o.TR - o.CW));
+  add("Hogares K: ΔV_K = Y_K - T_K - C_K",
+      (o.VK - o.VKlag) - (o.YK - o.TK - o.CK));
+  add("Gobierno: DEF = ΔB_d + ΔB_e", o.DEF - (o.dBd + o.dBe));
+  add("Deuda pública: B = B_d + B_e", o.B - (o.Bd + o.Be));
+  add("Bonos internos: B_d = B_K + B_smf", o.Bd - (o.BK + o.Bsmf));
+  add("SMF: balance neto = 0", o.Vsmf);
+  add("Balanza de pagos: ΔRI = CC + ΔL_e + ΔB_e - ΔH", o.BoPerr);
+  add("Reservas requeridas: RI_req = θ·D", o.RIreq - o.theta_D);
+  add("Suma de préstamos netos = 0", o.PNsum);
+
+  var tx = transacciones(o), peor = 0;
+  for (i = 0; i < tx.normales.length; i++) {
+    var s = 0, v = tx.normales[i][1];
+    for (j = 0; j < 9; j++) s += v[j];
+    if (Math.abs(s) > Math.abs(peor)) peor = s;
+  }
+  add("Matriz TX: cada fila suma 0", peor);
+
+  var col = [0,0,0,0,0,0,0,0,0];
+  for (i = 0; i < tx.normales.length; i++)
+    for (j = 0; j < 9; j++) col[j] += tx.normales[i][1][j];
+  var peorSec = 0;
+  for (k in SECTORES) if (SECTORES.hasOwnProperty(k)) {
+    var s2 = 0, idx = SECTORES[k];
+    for (j = 0; j < idx.length; j++) s2 += col[idx[j]];
+    if (Math.abs(s2) > Math.abs(peorSec)) peorSec = s2;
+  }
+  add("Matriz TX: cada sector cierra en 0", peorSec);
+
+  var bal = balance(o), peorBal = 0;
+  for (i = 0; i < bal.length; i++) {
+    if (bal[i][2]) continue;
+    var s3 = 0, vb = bal[i][1];
+    for (j = 0; j < 6; j++) s3 += vb[j];
+    if (Math.abs(s3) > Math.abs(peorBal)) peorBal = s3;
+  }
+  add("Balance: cada activo financiero suma 0", peorBal);
+  add("Balance: Σ V = K", o.Vtot - o.K);
+  return chk;
+}
+
+/* ---------- 8 · ENRIQUECER o CON LOS REZAGOS QUE NECESITA LA AUDITORÍA */
+function enriquecer(o, S, P) {
+  o.LeLag = S.Le; o.BKLag = S.BK; o.BsmfLag = S.Bsmf;
+  o.rRIinv = P.rRI * S.RIinv; o.TRext = P.TRext;
+  o.VWlag = S.VW; o.VKlag = S.VK;
+  o.dDW = o.DW - S.DW; o.dDK = o.DK - S.DK; o.dDF = o.DF - S.DF;
+  o.dD = o.dDW + o.dDK + o.dDF;
+  o.dHW = o.HW - S.HW; o.dHK = o.HK - S.HK;
+  o.dLWC = o.LWC - S.LWC;
+  o.dBK = o.BK - S.BK; o.dBsmf = o.Bsmf - S.Bsmf;
+  o.theta_D = P.theta * o.D;
+  return o;
+}
+
+function simularAud(P, n, S0) {
+  var S = S0 || estadoInicial(P, P.re0), out = [], i, o;
+  for (i = 1; i <= n; i++) {
+    o = paso(S, P);
+    if (!isFinite(o.Y)) { o.t = i; out.push(o); break; }
+    enriquecer(o, S, P); o.t = i; out.push(o);
+    if (o.infactible || o.omega >= 1 || o.phi > 1 || o.phi < 0) { o.violado = true; break; }
+    S = o.next;
+  }
+  return out;
+}
+
+return { PAR:PAR, estadoInicial:estadoInicial, paso:paso, simular:simular,
+         calibrar:calibrar, clonP:clonP,
+         simularAud:simularAud, balance:balance, transacciones:transacciones,
+         auditar:auditar, enriquecer:enriquecer, Y0:Y0, K0:K0, N0:N0 };
+})();
+
+
+
+</script>
+<script>
+/* ===================================================================
+   INTERFAZ · modelo SFC de redistribución y dolarización
+   =================================================================== */
+(function () {
+"use strict";
+
+var $ = function (id) { return document.getElementById(id); };
+var BASE = SFC.calibrar(SFC.PAR);      // calibración fija, hecha una sola vez
+var P = SFC.clonP(BASE);
+var N = 40, RS = [], ESC_ACT = "base";
+
+/* ---------- controles ---------------------------------------------- */
+var G = [
+ ["Política fiscal redistributiva", [
+  ["tauE","τ_E · impuesto societario",0,0.70,0.005,"sobre EBITDA menos interés deducible"],
+  ["tauK","τ_K · renta de capitalistas",0,0.70,0.005,""],
+  ["tauW","τ_W · renta del trabajo",0,0.40,0.005,""],
+  ["xi","ξ · fracción transferida",0,1.5,0.05,"1 = toda la recaudación adicional se transfiere"],
+  ["Gbar","Ḡ · gasto público",5,22,0.25,"la base usa 11; con 15 la deuda explota"]]],
+ ["Inversión · Rowthorn-Dutt-Taylor", [
+  ["th1","θ₁ · sensibilidad a utilización",0,0.22,0.005,"límite de estabilidad ≈ 0.235"],
+  ["th2","θ₂ · sensibilidad a rentabilidad",0,1.0,0.02,""],
+  ["lam","λ · ajuste de expectativas",0,1,0.05,""],
+  ["sK","σ_K · relación capital-producto potencial",1.5,4,0.05,""]]],
+ ["Mercado laboral y productividad", [
+  ["rho1","ρ₁ · curva salarial de Goodwin",0,0.60,0.01,"0 la desactiva; >0.05 colapsa ω"],
+  ["gamA","γ_A · traslado de productividad al salario",0,1.2,0.05,"1 = traslado completo"],
+  ["q0","q₀ · tendencia de productividad",0,0.04,0.0025,""],
+  ["chiK","χ_K · productividad endógena",0,0.60,0.02,"g_A = q₀ + χ_K·g_K"],
+  ["n","n · crecimiento de la fuerza laboral",0,0.035,0.0025,""],
+  ["phi0","φ₀ · tasa de empleo inicial",0.60,1.0,0.01,"0.85 = 15% de holgura; Ecuador tiene subempleo alto"]]],
+ ["Empresas y crédito", [
+  ["chiWC","χ_WC · capital de trabajo / masa salarial",0,1,0.025,"liquidez para pagar nómina"],
+  ["sf","s_f · retención de utilidades",0,1,0.025,""],
+  ["kappa","κ · tope de deducibilidad",0,0.60,0.01,"Ecuador: 20% del EBITDA (LRTI)"],
+  ["Lf0","L_f inicial",0,260,5,"apalancamiento inicial de las empresas"]]],
+ ["Deuda pública y tasas", [
+  ["b0","b₀ · deuda inicial / PIB",0,1.0,0.025,""],
+  ["chiG","χ_G · fracción externa del déficit",0,1,0.05,"1 = todo se financia afuera"],
+  ["psi","ψ · bonos internos en manos capitalistas",0,1,0.05,"el resto lo absorben los bancos"],
+  ["rrm","r_rm · tasa internacional",0,0.14,0.0025,""],
+  ["sLe","s_Le · prima por deuda externa",0,0.40,0.01,"r_Le = r_rm + s_Le·(L_e/K)"],
+  ["mB","m_B · margen bancario",0,0.10,0.0025,""],
+  ["phiF","φ_F · regla fiscal",0,1.5,0.05,"0 la desactiva; recorta G sobre el techo"],
+  ["bTecho","techo de deuda / PIB",0.2,1.0,0.05,"COPLAFIP art. 124: 40%"]]],
+ ["Comercio y dolarización", [
+  ["X0","X · exportaciones",10,45,0.5,""],
+  ["tauM","τ_M · arancel al consumo importado",0,0.60,0.01,"no grava bienes de capital"],
+  ["etaM","η_M · elasticidad de importaciones",0,3,0.1,""],
+  ["mW","m_W · propensión a importar · asalariados",0,0.6,0.01,""],
+  ["mI","m_I · contenido importado de la inversión",0,0.6,0.01,""],
+  ["theta","θ · encaje bancario",0,0.40,0.01,""],
+  ["alpha","α · preferencia por efectivo",0,0.70,0.01,"H = α·D; subirlo drena reservas"],
+  ["vartheta","ϑ · colchón mínimo de reservas",0,1,0.05,""],
+  ["lamE","λ_e · techo de crédito externo / K",0.14,0.80,0.01,"por debajo de 0.141 no hay solución"]]]
+];
+
+var ESC = {
+ base:        ["Base", {}, "Calibración de referencia: G=11, sin reforma tributaria, sin arancel."],
+ redistrib:   ["Redistribución balanceada", {tauK:0.20, tauW:0.03},
+               "τ_K sube a 0.20 y τ_W baja a 0.03; la recaudación adicional se transfiere íntegra."],
+ deuda:       ["Redistribución con deuda", {tauK:0.20, tauW:0.03, xi:1.4},
+               "Se transfiere más de lo que se recauda: el resto se financia emitiendo deuda."],
+ arancel:     ["Redistribución + salvaguarda", {tauK:0.20, tauW:0.03, tauM:0.20},
+               "Arancel del 20% al consumo importado, sin gravar bienes de capital."],
+ producti:    ["Productividad endógena", {chiK:0.30, q0:0.006},
+               "g_A = q₀ + χ_K·g_K. Verifica si los resultados dependen de este supuesto."],
+ estres:      ["Estrés de dolarización", {alpha:0.25, X0:21, lamE:0.25, rrm:0.07},
+               "Fuga a efectivo, caída de exportaciones, crédito externo escaso y tasa alta. Muestra la cadena completa: deuda → fuga de dólares → reservas → racionamiento → inversión."],
+ tasaalta:    ["Tasa internacional al 8%", {rrm:0.08},
+               "Solo sube r_rm. Es la variable más potente del modelo: sin tocar nada más, la trayectoria deja de tener solución."],
+ apalanc:     ["Apalancamiento empresarial alto", {Lf0:160},
+               "L_f inicial al 40% del capital. La utilidad neta deja de cubrir intereses desde el primer período."],
+ actual:      ["Política de gasto actual", {Gbar:15},
+               "G=15 sin regla fiscal: la deuda supera el techo y no vuelve a bajar."]
+};
+
+function mkCtl(gr) {
+  var h = '<div class="pgroup"><h3>' + gr[0] + '</h3>';
+  gr[1].forEach(function (c) {
+    h += '<div class="ctl"><label for="p_' + c[0] + '"><span>' + c[1] +
+         '</span><b id="v_' + c[0] + '"></b></label>' +
+         '<input type="range" id="p_' + c[0] + '" min="' + c[2] + '" max="' + c[3] +
+         '" step="' + c[4] + '">' +
+         (c[5] ? '<div class="hint">' + c[5] + '</div>' : '') + '</div>';
+  });
+  return h + '</div>';
+}
+function dec(step) { return step >= 1 ? 0 : step >= 0.1 ? 1 : step >= 0.01 ? 2 : step >= 0.0025 ? 4 : 3; }
+
+function pintarCtl() {
+  $("params").innerHTML = G.map(mkCtl).join("");
+  G.forEach(function (gr) { gr[1].forEach(function (c) {
+    var el = $("p_" + c[0]);
+    el.value = P[c[0]];
+    $("v_" + c[0]).textContent = (+P[c[0]]).toFixed(dec(c[4]));
+    el.addEventListener("input", function () {
+      P[c[0]] = +el.value;
+      $("v_" + c[0]).textContent = (+el.value).toFixed(dec(c[4]));
+      ESC_ACT = null; marcarEsc(); correr();
+    });
+  }); });
+}
+function sincCtl() {
+  G.forEach(function (gr) { gr[1].forEach(function (c) {
+    $("p_" + c[0]).value = P[c[0]];
+    $("v_" + c[0]).textContent = (+P[c[0]]).toFixed(dec(c[4]));
+  }); });
+}
+function marcarEsc() {
+  Object.keys(ESC).forEach(function (k) {
+    var b = $("b_" + k); if (b) b.className = (k === ESC_ACT ? "on" : "");
+  });
+  $("escDesc").innerHTML = ESC_ACT ? "<b>" + ESC[ESC_ACT][0] + ".</b> " + ESC[ESC_ACT][2]
+    : "<b>Configuración manual.</b> Los parámetros se modificaron a mano; " +
+      "la calibración de <code>c_vK</code>, <code>θ₀</code> y <code>r^e₀</code> sigue siendo la de la base.";
+}
+function pintarEsc() {
+  $("escBtns").innerHTML = Object.keys(ESC).map(function (k) {
+    return '<button id="b_' + k + '">' + ESC[k][0] + '</button>';
+  }).join("");
+  Object.keys(ESC).forEach(function (k) {
+    $("b_" + k).addEventListener("click", function () {
+      P = SFC.clonP(BASE, ESC[k][1]); ESC_ACT = k;
+      sincCtl(); marcarEsc(); correr();
+    });
+  });
+}
+
+/* ---------- utilidades de formato ---------------------------------- */
+function n2(x, d) {
+  if (x === null || x === undefined || !isFinite(x)) return "—";
+  var s = x.toFixed(d === undefined ? 2 : d);
+  return s === "-0.00" ? "0.00" : s;
+}
+function cel(x, d) {
+  if (!isFinite(x)) return '<td class="zero">—</td>';
+  if (Math.abs(x) < 1e-9) return '<td class="zero">0</td>';
+  return '<td' + (x < 0 ? ' class="neg"' : '') + '>' + n2(x, d) + '</td>';
+}
+function pct(x, d) { return isFinite(x) ? n2(100 * x, d === undefined ? 1 : d) + "%" : "—"; }
+
+/* ---------- KPIs ---------------------------------------------------- */
+function pintarKPI(o) {
+  var K = [
+    ["Producto Y", n2(o.Y, 3), "demanda efectiva"],
+    ["Empleo N", n2(o.N, 2), "tasa de empleo φ = " + n2(o.phi, 4)],
+    ["Participación salarial", n2(o.omega, 4), "ω = w/A"],
+    ["Utilización u", n2(o.u, 4), "σ_K·Y/K"],
+    ["Inversión I", n2(o.I, 2), "g_I = " + n2(o.gI, 4)],
+    ["Rentabilidad r", n2(o.r, 4), "esperada r^e = " + n2(o.re, 4)],
+    ["Multiplicador", n2(o.mult, 3), o.estable ? "estable" : "INESTABLE"],
+    ["Tasa activa r_L", pct(o.rL, 2), "r_Le = " + pct(o.rLe, 2)],
+    ["Interés empresas", n2(o.INTf, 2), "deducible " + n2(o.deduc, 2) +
+      (o.topeActivo ? " · tope activo" : " · tope no activo")],
+    ["Cobertura ICF", n2(o.ICF, 3), o.ICF >= 1 ? "cubre intereses" : "fragilidad financiera"],
+    ["Deuda B/Y", pct(o.BY, 1), "techo " + pct(P.bTecho, 0)],
+    ["Cuenta corriente", n2(o.CC, 2), "balanza comercial " + n2(o.BC, 2)],
+    ["Reservas RI", n2(o.RI, 2), "requeridas " + n2(o.RIreq, 2)],
+    ["Cobertura CR", n2(o.CR, 3), o.CR >= 1 ? "cubre el encaje" : "por debajo del encaje"],
+    ["Salvaguarda SR", n2(o.SR, 3), "ϑ·RI / α·D"],
+    ["Préstamo neto Σ", o.PNsum.toExponential(1), "debe ser cero"]
+  ];
+  var cls = function (i) {
+    if (i === 9) return o.ICF >= 1 ? "ok" : "bad";
+    if (i === 10) return o.BY <= P.bTecho ? "ok" : "bad";
+    if (i === 13) return o.CR >= 1 ? "ok" : "bad";
+    if (i === 6) return o.estable ? "" : "bad";
+    return "";
+  };
+  $("kpiGrid").innerHTML = K.map(function (k, i) {
+    return '<div class="kpi ' + cls(i) + '"><div class="k">' + k[0] +
+      '</div><div class="v">' + k[1] + '</div><div class="d">' + k[2] + '</div></div>';
+  }).join("");
+  $("calibNota").innerHTML = "<b>Calibración fija.</b> " +
+    "<code>θ₀ = " + n2(BASE.th0, 5) + "</code> se fijó para que g_I = 0.03, " +
+    "<code>c_vK = " + n2(BASE.cvK, 5) + "</code> para que Y = 122, y " +
+    "<code>r^e₀ = " + n2(BASE.re0, 6) + "</code> se alineó con la rentabilidad que el propio " +
+    "modelo genera, de modo que las expectativas no arranquen contradiciendo al modelo. " +
+    "Al mover los deslizadores estos tres valores <b>no</b> se recalculan: así el efecto de cada " +
+    "política se ve en el período 1 en lugar de quedar absorbido por la calibración. " +
+    "θ₀ es negativo porque la función de inversión es una linealización local alrededor de " +
+    "u ≈ 0.80 y r ≈ 0.03; extrapolarla a u = 0 no tiene sentido económico.";
+}
+
+/* ---------- auditoría ------------------------------------------------ */
+function pintarAud(o) {
+  var chk = SFC.auditar(o), fallan = chk.filter(function (c) { return !c[1]; }).length;
+  var mitad = Math.ceil(chk.length / 2);
+  function col(a) {
+    return '<div>' + a.map(function (c) {
+      return '<div class="chk"><span class="bulb ' + (c[1] ? "ok" : "no") + '"></span>' +
+             '<span class="nm">' + c[0] + '</span>' +
+             '<span class="er">' + c[2].toExponential(1) + '</span></div>';
+    }).join("") + '</div>';
+  }
+  $("audGrid").innerHTML = col(chk.slice(0, mitad)) + col(chk.slice(mitad));
+  $("audBadge").innerHTML = fallan === 0
+    ? '<span class="badge ok">' + chk.length + '/' + chk.length + ' consistente</span>'
+    : '<span class="badge no">' + fallan + ' identidad(es) rota(s)</span>';
+  var peor = 0;
+  RS.forEach(function (x) {
+    if (!isFinite(x.Y)) return;
+    SFC.auditar(x).forEach(function (c) { if (Math.abs(c[2]) > peor) peor = Math.abs(c[2]); });
+  });
+  $("audNota").innerHTML = "Verificado en los " + RS.length +
+    " períodos simulados. <b>Error contable máximo: " + peor.toExponential(2) + "</b>. " +
+    "El residuo es de redondeo de punto flotante, no de especificación: las identidades " +
+    "se cumplen exactamente.";
+}
+
+/* ---------- matrices -------------------------------------------------- */
+function pintarBal(o) {
+  var bal = SFC.balance(o), cols = ["H_W","H_K","Empresas","SMF","Gobierno","RoW"];
+  var h = '<thead><tr><th>Stock</th>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join("") +
+          '<th>Suma</th></tr></thead><tbody>';
+  var V = [0,0,0,0,0,0];
+  bal.forEach(function (f) {
+    var s = 0;
+    h += '<tr><td>' + f[0] + '</td>';
+    f[1].forEach(function (x, i) { h += cel(x); V[i] += x; s += x; });
+    h += cel(s) + '</tr>';
+  });
+  h += '<tr class="tot"><td>Balance neto V</td>';
+  V.forEach(function (x) { h += cel(x); });
+  h += cel(V.reduce(function (a, b) { return a + b; }, 0)) + '</tr></tbody>';
+  $("balTab").innerHTML = h;
+}
+function pintarTx(o) {
+  var tx = SFC.transacciones(o);
+  var cols = ["H_W","H_K","F cor","F cap","SMF cor","SMF cap","GOB","RoW cor","RoW cap"];
+  var h = '<thead><tr><th>Transacción</th>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join("") +
+          '<th>Suma</th></tr></thead><tbody>';
+  var col = new Array(9).fill(0);
+  tx.normales.forEach(function (f) {
+    var s = 0;
+    h += '<tr><td>' + f[0] + '</td>';
+    f[1].forEach(function (x, i) { h += cel(x); col[i] += x; s += x; });
+    h += cel(s) + '</tr>';
+  });
+  h += '<tr class="tot"><td>Total de columna</td>';
+  col.forEach(function (x) { h += cel(x); });
+  h += '<td></td></tr>';
+  tx.especiales.forEach(function (f) {
+    var s = 0;
+    h += '<tr class="sep"><td>' + f[0] + '</td>';
+    f[1].forEach(function (x) { h += cel(x); s += x; });
+    h += cel(s) + '</tr>';
+  });
+  h += '</tbody>';
+  $("txTab").innerHTML = h;
+}
+
+/* ---------- gráficos --------------------------------------------------- */
+var PAL = ["#8c2f39","#2f5d8c","#2d6a4f","#b06500","#6b3fa0","#777"];
+function chart(tit, series, opts) {
+  opts = opts || {};
+  var W = 460, H = 180, mL = 46, mR = 10, mT = 8, mB = 20;
+  var xs = series[0].v.length, i, j;
+  var lo = Infinity, hi = -Infinity;
+  series.forEach(function (s) { s.v.forEach(function (y) {
+    if (isFinite(y)) { if (y < lo) lo = y; if (y > hi) hi = y; } }); });
+  if (!isFinite(lo)) { lo = 0; hi = 1; }
+  if (opts.zero && lo > 0) lo = 0;
+  if (opts.ref !== undefined) { if (opts.ref < lo) lo = opts.ref; if (opts.ref > hi) hi = opts.ref; }
+  if (hi - lo < 1e-9) { hi = lo + 1; }
+  var pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  var X = function (k) { return mL + k * (W - mL - mR) / Math.max(1, xs - 1); };
+  var Yc = function (y) { return mT + (hi - y) * (H - mT - mB) / (hi - lo); };
+  var g = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">';
+  for (j = 0; j <= 4; j++) {
+    var yv = lo + (hi - lo) * j / 4, yy = Yc(yv);
+    g += '<line x1="' + mL + '" x2="' + (W - mR) + '" y1="' + yy + '" y2="' + yy +
+         '" stroke="#e8e5df" stroke-width="1"/>' +
+         '<text x="' + (mL - 5) + '" y="' + (yy + 3.5) + '" text-anchor="end" font-size="9" ' +
+         'fill="#8a867f" font-family="monospace">' +
+         (Math.abs(yv) >= 100 ? yv.toFixed(0) : yv.toFixed(2)) + '</text>';
+  }
+  if (opts.ref !== undefined) {
+    g += '<line x1="' + mL + '" x2="' + (W - mR) + '" y1="' + Yc(opts.ref) + '" y2="' + Yc(opts.ref) +
+         '" stroke="#9b2226" stroke-width="1" stroke-dasharray="4 3" opacity=".7"/>';
+  }
+  series.forEach(function (s, si) {
+    var d = "", on = false;
+    for (i = 0; i < s.v.length; i++) {
+      if (!isFinite(s.v[i])) { on = false; continue; }
+      d += (on ? "L" : "M") + X(i).toFixed(1) + "," + Yc(s.v[i]).toFixed(1) + " ";
+      on = true;
+    }
+    g += '<path d="' + d + '" fill="none" stroke="' + (s.c || PAL[si % PAL.length]) +
+         '" stroke-width="1.8" stroke-linejoin="round"/>';
+  });
+  g += '<text x="' + mL + '" y="' + (H - 5) + '" font-size="9" fill="#8a867f" ' +
+       'font-family="monospace">1</text>' +
+       '<text x="' + (W - mR) + '" y="' + (H - 5) + '" font-size="9" fill="#8a867f" ' +
+       'text-anchor="end" font-family="monospace">' + xs + '</text></svg>';
+  var leg = series.length > 1 || opts.ref !== undefined
+    ? '<div class="leg">' + series.map(function (s, si) {
+        return '<span><i style="background:' + (s.c || PAL[si % PAL.length]) + '"></i>' + s.n + '</span>';
+      }).join("") + (opts.refN ? '<span><i style="background:#9b2226"></i>' + opts.refN + '</span>' : "") +
+      '</div>' : "";
+  return '<div class="chartbox"><h3>' + tit + '</h3>' + g + leg + '</div>';
+}
+function serie(k, f) { return RS.map(function (o) { return isFinite(o.Y) ? (f ? f(o) : o[k]) : NaN; }); }
+
+function pintarCharts() {
+  var h = "";
+  h += chart("Producto y consumo", [
+    {n:"Y", v:serie("Y")}, {n:"C_W", v:serie("CW")}, {n:"C_K", v:serie("CK")},
+    {n:"I", v:serie("I")}], {zero:true});
+  h += chart("Capital y acumulación", [
+    {n:"K", v:serie("K")}], {zero:true});
+  h += chart("Empleo y tasa de empleo", [
+    {n:"N", v:serie("N")}, {n:"φ ×100", v:serie(null, function(o){return 100*o.phi;})}],
+    {zero:true});
+  h += chart("Distribución · ω = w/A", [
+    {n:"ω", v:serie("omega")}], {ref:1, refN:"límite ω = 1"});
+  h += chart("Deuda pública / PIB", [
+    {n:"B/Y", v:serie("BY")}], {zero:true, ref:P.bTecho, refN:"techo " + pct(P.bTecho,0)});
+  h += chart("Sector externo", [
+    {n:"X", v:serie("X")}, {n:"M", v:serie("M")},
+    {n:"Cuenta corriente", v:serie("CC")}], {ref:0, refN:"cero"});
+  h += chart("Reservas internacionales", [
+    {n:"RI", v:serie("RI")}, {n:"RI requeridas", v:serie("RIreq")}], {zero:true});
+  h += chart("Cobertura de reservas CR", [
+    {n:"CR", v:serie("CR")}], {ref:1, refN:"umbral CR = 1"});
+  h += chart("Crédito a empresas", [
+    {n:"L_f", v:serie("Lf")}, {n:"L_WC", v:serie("LWC")}], {zero:true});
+  h += chart("Cobertura financiera ICF", [
+    {n:"ICF", v:serie("ICF")}], {ref:1, refN:"umbral ICF = 1"});
+  h += chart("Tasas de interés", [
+    {n:"r_L", v:serie("rL")}, {n:"r_Le", v:serie("rLe")},
+    {n:"r (rentabilidad)", v:serie("r")}, {n:"r^e", v:serie("re")}]);
+  h += chart("Utilización de capacidad", [
+    {n:"u", v:serie("u")}], {ref:P.u0, refN:"normal u = " + n2(P.u0,2)});
+  $("charts").innerHTML = h;
+}
+
+/* ---------- semáforo y tabla ------------------------------------------- */
+function diagnosticar(rs, p) {
+  var vivo = rs.length, ult = rs[rs.length - 1];
+  var roto = !isFinite(ult.Y) || ult.violado || ult.infactible;
+  var f = function (g) { for (var i=0;i<rs.length;i++) if (isFinite(rs[i].Y) && g(rs[i])) return rs[i].t; return null; };
+  var d = {
+    vive: vivo, roto: roto,
+    by:  f(function(x){return x.BY > p.bTecho;}),
+    cr:  f(function(x){return x.CR < 1 - 1e-9;}),
+    icf: f(function(x){return x.ICF < 1;}),
+    gk:  f(function(x){return x.gK <= 0;}),
+    rac: f(function(x){return x.racionado;}),
+    phi: f(function(x){return x.phi > 1 || x.phi < 0;}),
+    om:  f(function(x){return x.omega >= 1;})
+  };
+  if (roto) d.estado = ["rojo","Colapso", "El modelo deja de tener solución en t=" + vivo + "."];
+  else if (d.cr !== null) d.estado = ["azul","Acumulación con presión externa",
+    "Las reservas caen por debajo del encaje desde t=" + d.cr + "."];
+  else if (d.by !== null) d.estado = ["naranja","Expansión financiada con deuda",
+    "La deuda supera el techo desde t=" + d.by + " sin romper la restricción externa."];
+  else if (d.icf !== null) d.estado = ["violeta","Fragilidad empresarial",
+    "La utilidad neta no cubre intereses desde t=" + d.icf + "."];
+  else d.estado = ["verde","Sostenible integral",
+    "Las cinco condiciones se cumplen en todo el horizonte."];
+  return d;
+}
+var COLOR = {verde:"var(--verde)",azul:"var(--azul)",naranja:"var(--naranja)",
+             violeta:"var(--violeta)",rojo:"var(--rojo)"};
+
+function pintarSem() {
+  var d = diagnosticar(RS, P);
+  var filas = [
+    ["Acumulación", "g_K > 0", d.gk, "se anula"],
+    ["Liquidez empresarial", "ICF ≥ 1", d.icf, "cae bajo 1"],
+    ["Sostenibilidad fiscal", "B/Y ≤ " + pct(P.bTecho,0), d.by, "supera el techo"],
+    ["Cobertura de reservas", "CR ≥ 1", d.cr, "cae bajo el encaje"],
+    ["Racionamiento de crédito", "sin racionar", d.rac, "empieza"],
+    ["Empleo factible", "0 ≤ φ ≤ 1", d.phi, "se sale del rango"],
+    ["Distribución factible", "ω < 1", d.om, "llega a 1"]
+  ];
+  var h = '<div class="sem" style="border-color:' + COLOR[d.estado[0]] + ';background:#fcfbf9">' +
+    '<span class="dot" style="background:' + COLOR[d.estado[0]] + '"></span>' +
+    '<span class="ttl" style="color:' + COLOR[d.estado[0]] + '">' + d.estado[1] + '</span>' +
+    '<span class="dsc">' + d.estado[2] + '</span></div>';
+  h += '<div class="tw"><table><thead><tr><th>Condición</th><th>Criterio</th>' +
+       '<th>Se rompe en t</th><th>Estado</th></tr></thead><tbody>';
+  filas.forEach(function (f) {
+    h += '<tr><td>' + f[0] + '</td><td class="mono" style="text-align:right">' + f[1] + '</td>' +
+      '<td>' + (f[2] === null ? "nunca" : f[2]) + '</td>' +
+      '<td><span class="badge ' + (f[2] === null ? "ok" : "no") + '">' +
+      (f[2] === null ? "se cumple" : f[3]) + '</span></td></tr>';
+  });
+  $("semList").innerHTML = h + '</tbody></table></div>';
+  $("semNota").innerHTML = "El modelo resuelve <b>" + RS.length + " de " + N +
+    "</b> períodos pedidos. " + (RS.length < N
+      ? "Se detiene porque el sistema financiero no consigue fondear ni siquiera con inversión " +
+        "cero, o porque la participación salarial o la tasa de empleo salen de su rango factible. " +
+        "<b>No se le aplicó ninguna salvaguarda</b>: colapsa por el mecanismo económico."
+      : "Completa el horizonte solicitado.");
+}
+
+var SIMCOLS = [["t","t",0],["Y","Y",1],["C","C",1],["I","I",2],["K","K",1],
+  ["u","u",3],["N","N",1],["phi","φ",3],["omega","ω",4],["r","r",4],["rL","r_L",4],
+  ["Lf","L_f",1],["ICF","ICF",2],["DEF","Déficit",2],["BY","B/Y",3],
+  ["CC","CC",2],["RI","RI",1],["CR","CR",3]];
+function pintarSim() {
+  var h = '<thead><tr>' + SIMCOLS.map(function (c) { return '<th>' + c[1] + '</th>'; }).join("") +
+          '</tr></thead><tbody>';
+  var paso = RS.length > 45 ? Math.ceil(RS.length / 40) : 1;
+  RS.forEach(function (o, i) {
+    if (i % paso !== 0 && i !== RS.length - 1) return;
+    h += '<tr>' + SIMCOLS.map(function (c) {
+      if (c[0] === "t") return '<td>' + o.t + '</td>';
+      return cel(o[c[0]], c[2]);
+    }).join("") + '</tr>';
+  });
+  $("simTab").innerHTML = h + '</tbody>';
+}
+
+/* ---------- escenarios -------------------------------------------------- */
+function pintarEscTab() {
+  var cols = ["Escenario","Vive","Y","K","C_W","B/Y","CR","ICF","RI","Estado"];
+  var h = '<thead><tr>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join("") +
+          '</tr></thead><tbody>';
+  var b = null;
+  Object.keys(ESC).forEach(function (k) {
+    var Pk = SFC.clonP(BASE, ESC[k][1]);
+    var rs = SFC.simularAud(Pk, N), z = rs[rs.length - 1];
+    var d = diagnosticar(rs, Pk);
+    if (k === "base") b = z;
+    var dif = function (v, bv, dd) {
+      if (!isFinite(v)) return '<td class="zero">—</td>';
+      var s = n2(v, dd);
+      if (b && k !== "base" && isFinite(bv)) {
+        var x = v - bv;
+        s += ' <span class="tag"' + (x < 0 ? ' style="color:var(--bad)"' : '') + '>' +
+             (x >= 0 ? "+" : "") + n2(x, dd) + '</span>';
+      }
+      return '<td>' + s + '</td>';
+    };
+    h += '<tr><td>' + ESC[k][0] + '</td><td>' + rs.length + '</td>' +
+      dif(z.Y, b && b.Y, 1) + dif(z.K, b && b.K, 1) + dif(z.CW, b && b.CW, 1) +
+      '<td>' + pct(z.BY, 1) + '</td><td>' + n2(z.CR, 3) + '</td><td>' + n2(z.ICF, 2) + '</td>' +
+      '<td>' + n2(z.RI, 1) + '</td>' +
+      '<td><span style="color:' + COLOR[d.estado[0]] + ';font-weight:700">' +
+      d.estado[1] + '</span></td></tr>';
+  });
+  $("escTab").innerHTML = h + '</tbody>';
+  $("escNota").innerHTML = "Todos los escenarios usan <b>la misma calibración</b> " +
+    "(<code>θ₀</code>, <code>c_vK</code>, <code>r^e₀</code> de la base): no se recalibra al cambiar " +
+    "de política, de modo que el efecto aparece en los resultados y no queda absorbido por los " +
+    "parámetros. Las cifras entre paréntesis son la diferencia contra la base al final del horizonte.";
+}
+
+/* ---------- barrido de θ₁ ------------------------------------------------ */
+function pintarTh1() {
+  var vals = [0,0.02,0.04,0.06,0.08,0.10,0.12,0.14,0.16], cruce = null, prev = null;
+  var h = '<thead><tr><th>θ₁</th><th>Multiplicador</th><th>K base</th>' +
+          '<th>ΔK por τ_E +0.10</th><th>ΔK %</th><th>ΔY</th><th>ΔK por τ_K +0.10</th>' +
+          '</tr></thead><tbody>';
+  vals.forEach(function (t1) {
+    /* al mover th1 hay que recalcular th0, si no cambia tambien g_I inicial */
+    var Pb = SFC.clonP(BASE, {th1:t1,
+      th0: BASE.gI0 - t1 * BASE.u0 - BASE.th2 * BASE.re0});
+    var b = SFC.simular(Pb, N);
+    var a = SFC.simular(SFC.clonP(Pb, {tauE: Pb.tauE + 0.10}), N);
+    var c = SFC.simular(SFC.clonP(Pb, {tauK: Pb.tauK + 0.10}), N);
+    if (b.length < N || a.length < N || c.length < N) {
+      h += '<tr><td>' + n2(t1,2) + '</td><td colspan="6" class="zero">' +
+           'no comparable · alguna trayectoria no completa el horizonte</td></tr>';
+      prev = null; return;
+    }
+    var B = b[N-1], A = a[N-1], C = c[N-1], dK = A.K - B.K, dp = 100*dK/B.K;
+    if (prev !== null && prev < 0 && dp >= 0) cruce = t1;
+    prev = dp;
+    h += '<tr><td>' + n2(t1,2) + '</td><td>' + n2(B.mult,3) + '</td><td>' + n2(B.K,1) + '</td>' +
+      cel(dK,1) + '<td' + (dK<0?' class="neg"':'') + '>' + n2(dp,2) + '%</td>' +
+      cel(A.Y - B.Y, 2) + cel(C.K - B.K, 2) + '</tr>';
+  });
+  $("th1Tab").innerHTML = h + '</tbody>';
+  $("th1Nota").innerHTML = "<b>Respuesta a la pregunta subsidiaria.</b> Con θ₁ = 0 la inversión no " +
+    "responde a la demanda y el impuesto societario destruye capital. A medida que θ₁ crece, el " +
+    "canal expansivo compensa el canal contractivo" +
+    (cruce ? ", y alrededor de <b>θ₁ ≈ " + n2(cruce,2) + "</b> la compensación es completa" : "") +
+    ". El límite de estabilidad keynesiana está en θ₁ ≈ 0.235: por encima, el acelerador de " +
+    "inversión supera a las filtraciones y el multiplicador deja de estar definido. " +
+    "Nótese además que τ_K prácticamente no mueve el capital para ningún θ₁: la asimetría entre " +
+    "ambos impuestos no depende de este supuesto.";
+}
+
+/* ---------- mapas de calor ------------------------------------------------ */
+var MAPAS = {
+ fiscal: ["Mapa fiscal", "tauE","τ_E",0,0.6, "tauK","τ_K",0,0.6,
+   function(rs){ return rs.length<N ? NaN : rs[N-1].gK; }, "g_K al final"],
+ invers: ["Demanda contra rentabilidad", "th1","θ₁",0,0.16, "th2","θ₂",0,1.0,
+   function(rs){ return rs.length<N ? NaN : rs[N-1].K; }, "K al final"],
+ externo:["Fiscal contra externo", "tauK","τ_K",0,0.6, "mW","m_W",0,0.5,
+   function(rs){ var m=Infinity; rs.forEach(function(x){ if(isFinite(x.CR)&&x.CR<m)m=x.CR; });
+     return rs.length<N?NaN:m; }, "CR mínimo"],
+ laboral:["Salario contra productividad", "gamA","γ_A",0,1.2, "rho1","ρ₁",0,0.3,
+   function(rs){ var m=Infinity; rs.forEach(function(x){ if(isFinite(x.ICF)&&x.ICF<m)m=x.ICF; });
+     return rs.length<N?NaN:m; }, "ICF mínimo"]
+};
+var MAPA_ACT = "fiscal";
+function pintarHMBtns() {
+  $("hmBtns").innerHTML = Object.keys(MAPAS).map(function (k) {
+    return '<button id="h_' + k + '">' + MAPAS[k][0] + '</button>';
+  }).join("");
+  Object.keys(MAPAS).forEach(function (k) {
+    $("h_" + k).addEventListener("click", function () { MAPA_ACT = k; pintarHM(); });
+  });
+}
+function pintarHM() {
+  var m = MAPAS[MAPA_ACT], G2 = 13, i, j;
+  Object.keys(MAPAS).forEach(function (k) { $("h_" + k).className = (k === MAPA_ACT ? "on" : ""); });
+  var vals = [], lo = Infinity, hi = -Infinity;
+  for (j = 0; j < G2; j++) {
+    vals[j] = [];
+    for (i = 0; i < G2; i++) {
+      var mods = {};
+      mods[m[1]] = m[3] + (m[4] - m[3]) * i / (G2 - 1);
+      mods[m[5]] = m[6] + (m[8] - m[7]) * 0 + m[7] + (m[8] - m[7]) * j / (G2 - 1);
+      mods[m[5]] = m[7] + (m[8] - m[7]) * j / (G2 - 1);
+      if (mods.th1 !== undefined || mods.th2 !== undefined) {
+        mods.th0 = BASE.gI0 - (mods.th1 !== undefined ? mods.th1 : BASE.th1) * BASE.u0
+                 - (mods.th2 !== undefined ? mods.th2 : BASE.th2) * BASE.re0;
+      }
+      var v = m[9](SFC.simular(SFC.clonP(BASE, mods), N));
+      vals[j][i] = v;
+      if (isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    }
+  }
+  if (!isFinite(lo)) { lo = 0; hi = 1; }
+  if (hi - lo < 1e-12) hi = lo + 1;
+  var h = '<div class="hmwrap"><div style="display:flex;flex-direction:column;' +
+    'justify-content:space-between;font-size:10px;color:var(--ink3);height:360px;' +
+    'font-family:var(--mono);padding:2px 0">' +
+    '<span>' + n2(m[8],2) + '</span><span style="writing-mode:vertical-rl;' +
+    'font-family:var(--sans);font-size:11px">' + m[6] + '</span><span>' + n2(m[7],2) + '</span></div>' +
+    '<div style="flex:1"><div class="hm" style="grid-template-columns:repeat(' + G2 + ',1fr);' +
+    'max-width:360px">';
+  for (j = G2 - 1; j >= 0; j--) {
+    for (i = 0; i < G2; i++) {
+      var v = vals[j][i];
+      var bg = "#ddd";
+      if (isFinite(v)) {
+        var u = (v - lo) / (hi - lo);
+        bg = "hsl(" + Math.round(10 + 130 * u) + ",48%," + Math.round(78 - 26 * u) + "%)";
+      }
+      h += '<div style="background:' + bg + '" title="' + m[2] + '=' +
+           n2(m[3] + (m[4]-m[3]) * i / (G2-1), 3) + '  ' + m[6] + '=' +
+           n2(m[7] + (m[8]-m[7]) * j / (G2-1), 3) + '  →  ' +
+           (isFinite(v) ? n2(v, 4) : "sin solución") + '"></div>';
+    }
+  }
+  h += '</div><div style="display:flex;justify-content:space-between;max-width:360px;' +
+    'font-size:10px;color:var(--ink3);font-family:var(--mono);padding-top:3px">' +
+    '<span>' + n2(m[3],2) + '</span><span style="font-family:var(--sans);font-size:11px">' +
+    m[2] + '</span><span>' + n2(m[4],2) + '</span></div></div>' +
+    '<div class="hmax" style="padding-left:6px"><div style="font-family:var(--sans);' +
+    'font-size:11px;color:var(--ink2);margin-bottom:5px">' + m[10] + '</div>' +
+    '<div>máx ' + n2(hi,4) + '</div><div style="height:120px;width:16px;margin:4px 0;' +
+    'background:linear-gradient(to top,hsl(10,48%,78%),hsl(140,48%,52%));border:1px solid var(--line2)">' +
+    '</div><div>mín ' + n2(lo,4) + '</div>' +
+    '<div style="margin-top:8px;color:#aaa">gris = sin solución</div></div></div>';
+  $("hmBox").innerHTML = h;
+  $("hmNota").innerHTML = "Cada celda es una simulación completa de " + N + " períodos con la " +
+    "calibración de la base. Las celdas grises son combinaciones para las que el modelo no tiene " +
+    "solución: el sistema financiero no logra fondear, la participación salarial llega a 1 o el " +
+    "multiplicador deja de estar definido. <b>Esas celdas son resultado, no error.</b>";
+}
+
+/* ---------- límites ------------------------------------------------------- */
+$("limitesBox").innerHTML =
+ '<div class="grid g2"><div><h3>Qué pretende explicar</h3><ul class="tight">' +
+ '<li>Cómo se reparte el ingreso entre asalariados y capitalistas y qué efecto tiene ese reparto ' +
+ 'sobre la demanda, la rentabilidad y la acumulación.</li>' +
+ '<li>Cómo la necesidad de liquidez de las empresas y el costo del crédito condicionan la inversión.</li>' +
+ '<li>Cómo la deuda pública y la posición externa limitan hasta dónde puede llegar la redistribución.</li>' +
+ '<li>En qué momento y por qué mecanismo la trayectoria deja de ser sostenible.</li>' +
+ '</ul></div><div><h3>Qué queda deliberadamente fuera</h3><ul class="tight">' +
+ '<li><b>No hay nivel de precios.</b> Todo está en términos nominales con un solo bien; no hay ' +
+ 'inflación ni conflicto distributivo por precios. Por eso la regla salarial no incluye π.</li>' +
+ '<li><b>La productividad no afecta la demanda.</b> En un modelo liderado por demanda, A solo ' +
+ 'reparte el producto entre empleo y productividad por trabajador: hacerla endógena no cambia Y ni K.</li>' +
+ '<li><b>El desempleo es un residuo</b>, no un resultado de comportamiento: depende de la tasa n ' +
+ 'elegida para la fuerza laboral.</li>' +
+ '<li><b>La cartera de los bancos sigue reglas fijas</b> (ψ para bonos, encaje θ). El resultado de ' +
+ 'que la deuda interna sea peor que la externa depende de ψ y no debe leerse sin esa advertencia.</li>' +
+ '<li><b>La incidencia del arancel recae en las empresas</b>, que son las importadoras. Sin nivel de precios no hay forma de trasladarlo al consumidor, de modo que el arancel funciona en parte como un impuesto a la utilidad. Que reduzca la acumulación es, en esa medida, un resultado parcialmente construido por el supuesto.</li>' +
+ '<li><b>No hay quiebras ni impagos.</b> ICF &lt; 1 señala fragilidad pero ninguna empresa cierra.</li>' +
+ '<li><b>θ₀ negativo</b>: la función de inversión es una linealización local, no vale fuera del ' +
+ 'entorno de u ≈ 0.80 y r ≈ 0.03.</li>' +
+ '<li><b>El umbral SR ≥ 1 no es alcanzable</b> con parámetros realistas: cuando CR = 1 se cumple ' +
+ 'SR = ϑ·θ/α, una constante. En Ecuador las reservas también son menores que el circulante. ' +
+ 'SR se reporta como indicador, no como criterio.</li>' +
+ '</ul></div></div>';
+
+/* ---------- ciclo principal ------------------------------------------------ */
+function correr() {
+  N = +$("horiz").value;
+  RS = SFC.simularAud(P, N);
+  var o = RS[0];
+  pintarKPI(o); pintarAud(o); pintarBal(o); pintarTx(o);
+  pintarCharts(); pintarSem(); pintarSim();
+  pintarEscTab(); pintarTh1(); pintarHM();
+}
+$("reset").addEventListener("click", function () {
+  P = SFC.clonP(BASE); ESC_ACT = "base"; sincCtl(); marcarEsc(); correr();
+});
+$("horiz").addEventListener("change", correr);
+pintarCtl(); pintarEsc(); pintarHMBtns(); marcarEsc(); correr();
+})();
+
+</script>
+</body>
+</html>

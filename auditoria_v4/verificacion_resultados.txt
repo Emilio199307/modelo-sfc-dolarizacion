@@ -1,0 +1,62 @@
+V1 · Calibración
+  θ₀=-0.024159  c_vK=0.185094  rᵉ₀=0.035399
+  Error contable máximo, 200 períodos: 5.82e-11
+  Base t=40: Y=309.313 K=1061.008 C_W=205.599 C_K=30.090 B/Y=0.0795
+
+V2 · Trayectoria base
+  Y t=1..10: [122.0, 120.13, 118.6, 117.56, 117.11, 117.26, 118.0, 119.29, 121.1, 123.38]
+  Mínimo de Y en t=5 (117.11); Y vuelve a 122 en t=10; u mínima=0.6574; u(t=40)=0.7875
+  Déficit base negativo (superávit) en todos los períodos: False
+
+V3 · Límite de estabilidad de θ₁ (Δ = 0)
+  t= 1: Δ=0.3658 → θ₁ límite ≈ 0.2326
+  t=20: Δ=0.3658 → θ₁ límite ≈ 0.2326
+  t=40: Δ=0.3660 → θ₁ límite ≈ 0.2327
+
+V4 · Nivel frente a composición (desvíos contra la base en t=40)
+Composición: τ_E 0.325 · τ_K 0.70 · ξ=1    | per=40 | ΔY=   -1.77 | ΔK=   23.10 | ΔC_W=  17.09 | ΔC_K= -20.58 | B/Y máx= 0.211 | ICF mín= 1.207 | viable=sí | Sostenible integral · las seis condiciones se cumplen
+Nivel: Ḡ = 11.5                            | per=40 | ΔY=    4.22 | ΔK=    8.26 | ΔC_W=   2.81 | ΔC_K=   0.92 | B/Y máx= 0.295 | ICF mín= 1.136 | viable=sí | Sostenible integral · las seis condiciones se cumplen
+Nivel: Ḡ = 12                              | per=40 | ΔY=    8.26 | ΔK=   16.17 | ΔC_W=   5.49 | ΔC_K=   1.76 | B/Y máx= 0.497 | ICF mín= 1.140 | viable=no | Expansión financiada con deuda · B/Y>techo desde t=25
+Nivel: Ḡ = 12.5                            | per=40 | ΔY=   12.10 | ΔK=   23.70 | ΔC_W=   8.04 | ΔC_K=   2.51 | B/Y máx= 0.700 | ICF mín= 1.143 | viable=no | Expansión financiada con deuda · B/Y>techo desde t=17
+Nivel: Ḡ = 13                              | per=40 | ΔY=   15.74 | ΔK=   30.88 | ΔC_W=  10.46 | ΔC_K=   3.18 | B/Y máx= 0.900 | ICF mín= 1.143 | viable=no | Expansión financiada con deuda · B/Y>techo desde t=14
+Nivel: Ḡ = 15                              | per=40 | ΔY=   28.32 | ΔK=   55.93 | ΔC_W=  18.82 | ΔC_K=   4.99 | B/Y máx= 1.677 | ICF mín= 1.137 | viable=no | Expansión financiada con deuda · B/Y>techo desde t=9
+Nivel: τ_W = 0.045 (sin compensar, deuda)  | per=40 | ΔY=    4.01 | ΔK=    7.78 | ΔC_W=   4.10 | ΔC_K=   0.92 | B/Y máx= 0.291 | ICF mín= 1.134 | viable=sí | Sostenible integral · las seis condiciones se cumplen
+Nivel: τ_W = 0.04 (sin compensar, deuda)   | per=40 | ΔY=    7.04 | ΔK=   13.64 | ΔC_W=   7.24 | ΔC_K=   1.59 | B/Y máx= 0.441 | ICF mín= 1.136 | viable=no | Expansión financiada con deuda · B/Y>techo desde t=31
+Nivel: τ_W = 0.03 (sin compensar, deuda)   | per=40 | ΔY=   12.95 | ΔK=   25.12 | ΔC_W=  13.48 | ΔC_K=   2.84 | B/Y máx= 0.755 | ICF mín= 1.137 | viable=no | Expansión financiada con deuda · B/Y>techo desde t=15
+
+V5 · Descomposición de la recomendación
+Solo τ_E 0.325                             | per=40 | ΔY=   -1.46 | ΔK=   30.82 | ΔC_W=  -4.06 | ΔC_K=   0.71 | B/Y máx= 0.236 | ICF mín= 1.331 | viable=sí | Sostenible integral · las seis condiciones se cumplen
+Solo τ_K 0.70                              | per=40 | ΔY=   -0.64 | ΔK=   -8.79 | ΔC_W=  20.37 | ΔC_K= -20.83 | B/Y máx= 0.206 | ICF mín= 1.017 | viable=sí | Sostenible integral · las seis condiciones se cumplen
+τ_E 0.325 + τ_K 0.70 con ξ=0               | per=40 | ΔY=  -41.83 | ΔK=  -68.88 | ΔC_W= -27.81 | ΔC_K= -24.37 | B/Y máx= 0.191 | ICF mín= 1.175 | viable=sí | Sostenible integral · las seis condiciones se cumplen
+Solo τ_K 0.70 con ξ=0                      | per=40 | ΔY=  -44.73 | ΔK= -101.37 | ΔC_W= -29.73 | ΔC_K= -25.00 | B/Y máx= 0.184 | ICF mín= 0.997 | viable=no | Fragilidad empresarial · ICF<1 desde t=7
+  Transferencia con 'solo τ_E 0.325': TR(t=1)=-1.259, TR(t=40)=-3.250 (negativa = gravamen implícito a H_W)
+
+V6 · Robustez: recomendación contra SU propia base perturbada
+  θ₁ = 0       | base viable=no | recomendación viable=no | ΔK=  41.81 | ΔC_W= 17.71 | ΔY= -0.78 | Fragilidad empresarial · ICF<1 desde t=11
+  θ₁ = 0.10    | base viable=sí | recomendación viable=sí | ΔK=   5.09 | ΔC_W= 13.59 | ΔY= -4.94 | Sostenible integral · las seis condiciones se cumplen
+  θ₂ = 0.80    | base viable=sí | recomendación viable=sí | ΔK=  30.72 | ΔC_W= 17.53 | ΔY= -1.38 | Sostenible integral · las seis condiciones se cumplen
+  r_rm = 0.05  | base viable=no | recomendación viable=no | ΔK=  24.47 | ΔC_W= 18.63 | ΔY= -1.70 | Fragilidad empresarial · ICF<1 desde t=6
+  r_rm = 0.06  | base viable=no | recomendación viable=no | ΔK=  26.00 | ΔC_W= 19.77 | ΔY= -1.68 | Expansión financiada con deuda · B/Y>techo desde t=29
+  L_f0 = 120   | base viable=no | recomendación viable=no | ΔK=  23.48 | ΔC_W= 17.50 | ΔY= -1.60 | Fragilidad empresarial · ICF<1 desde t=4
+  c_W = 0.85   | base viable=no | recomendación viable=no | ΔK=   7.72 | ΔC_W= 10.39 | ΔY= -6.93 | Expansión financiada con deuda · B/Y>techo desde t=10
+  c_π = 0.60   | base viable=sí | recomendación viable=sí | ΔK=  25.81 | ΔC_W= 16.98 | ΔY= -1.77 | Sostenible integral · las seis condiciones se cumplen
+
+V7 · Frontera (τ_E, τ_K) según r_rm · grilla τ_E∈[0,0.45] paso 0.025 × τ_K∈[0,0.90] paso 0.05 (361 celdas)
+  r_rm=0.04: viables 307/361 | rango τ_E viable (np.float64(0.0), np.float64(0.4)) | primera condición rota en inviables: {'icf': 54}
+  r_rm=0.05: viables 234/361 | rango τ_E viable (np.float64(0.0), np.float64(0.3)) | primera condición rota en inviables: {'icf': 127}
+  r_rm=0.06: viables   0/361 | rango τ_E viable None | primera condición rota en inviables: {'by': 161, 'icf': 200}
+  r_rm=0.07: viables   0/361 | rango τ_E viable None | primera condición rota en inviables: {'by': 91, 'icf': 270}
+  r_rm=0.08: viables   0/361 | rango τ_E viable None | primera condición rota en inviables: {'by': 20, 'icf': 341}
+
+V8 · Barrido de θ₁ (ΔK % por τ_E + 0.10; recalibrando θ₀)
+  θ₁=0.00 | multiplicador t=40= 2.147 | ΔK% τ_E+0.10=-10.232 | ΔK% τ_K+0.10= -0.174
+  θ₁=0.02 | multiplicador t=40= 2.348 | ΔK% τ_E+0.10= -8.561 | ΔK% τ_K+0.10= -0.164
+  θ₁=0.04 | multiplicador t=40= 2.591 | ΔK% τ_E+0.10= -7.038 | ΔK% τ_K+0.10= -0.141
+  θ₁=0.06 | multiplicador t=40= 2.890 | ΔK% τ_E+0.10= -5.724 | ΔK% τ_K+0.10= -0.113
+  θ₁=0.08 | multiplicador t=40= 3.246 | ΔK% τ_E+0.10= -4.455 | ΔK% τ_K+0.10= -0.047
+  θ₁=0.10 | multiplicador t=40= 3.730 | ΔK% τ_E+0.10= -3.077 | ΔK% τ_K+0.10= -0.023
+  θ₁=0.12 | multiplicador t=40= 4.384 | ΔK% τ_E+0.10= -1.986 | ΔK% τ_K+0.10= -0.011
+  θ₁=0.14 | multiplicador t=40= 5.317 | ΔK% τ_E+0.10= -1.083 | ΔK% τ_K+0.10= -0.002
+  θ₁=0.16 | multiplicador t=40= 6.755 | ΔK% τ_E+0.10= -0.342 | ΔK% τ_K+0.10=  0.004
+  θ₁=0.17 | multiplicador t=40= 7.810 | ΔK% τ_E+0.10= -0.019 | ΔK% τ_K+0.10=  0.006
+  θ₁=0.18 | multiplicador t=40= 9.258 | ΔK% τ_E+0.10=  0.277 | ΔK% τ_K+0.10=  0.009
